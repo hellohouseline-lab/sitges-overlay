@@ -16,6 +16,10 @@ html,body{width:100%;height:100%;overflow:hidden;background:transparent;font-fam
 
 header{position:absolute;left:0;top:0;width:1920px;height:92px;display:flex;align-items:center;justify-content:center;animation:drop .7s cubic-bezier(.2,.9,.2,1) both}
 header .dojo{position:absolute;left:34px;top:7px;height:80px}
+.split header{justify-content:flex-start;padding-left:142px;box-sizing:border-box}
+.split .title{flex-direction:column;align-items:flex-start}
+.split .title b{font-size:54px;padding-top:4px}
+.split .title span{font-size:31px;margin:0;padding:0;border:0}
 header .fam{position:absolute;right:34px;top:14px;height:66px}
 .title{display:flex;align-items:center;line-height:1;white-space:nowrap}
 .title b{font-family:Bebas,sans-serif;font-weight:400;font-size:62px;letter-spacing:.03em;padding-top:6px}
@@ -472,9 +476,11 @@ function build() {
   } else if (SPLIT) {
     // a board space each side (Matt left, Kostya right); one commentator and both players stacked in the middle,
     // with just a slim "latest guess" strip under them
-    const mw = 460, mx = (1920 - mw) / 2, ch = 262;
-    ["commentator", "matt", "kostya"].forEach((c, i) => h += cam(c, mx, 100 + i * (ch + 10), mw, ch, .2 + i * .1));
-    const sy = 100 + 3 * (ch + 10);
+    // the title sits top-left in this layout, so the middle column runs right up to the top
+    document.body.classList.add("split");
+    const mw = 520, mx = (1920 - mw) / 2, ch = 293, top = 16;
+    ["commentator", "matt", "kostya"].forEach((c, i) => h += cam(c, mx, top + i * (ch + 10), mw, ch, .2 + i * .1));
+    const sy = top + 3 * (ch + 10);
     h += `<div class="card info strip" style="${box(mx, sy, mw, 1056 - sy)};animation-delay:.7s">
       <div><div class="info-lbl">LATEST GUESS</div><div class="cmds"><div><b class="cmd">!guessM</b> for Matt</div><div><b class="cmd">!guessK</b> for Kostya</div></div></div>
       <div class="info-move"><b data-move class="empty">Waiting…</b><span data-mover></span></div></div>`;
