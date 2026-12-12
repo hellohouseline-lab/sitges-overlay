@@ -309,7 +309,7 @@ function suggest(move, by, game) {
   const b = document.querySelector("[data-move]"); if (!b) return;
   b.textContent = move; b.classList.remove("new", "empty"); void b.offsetWidth; b.classList.add("new");
   document.querySelector("[data-mover]").textContent = (by ? "from " + by : "") + (game ? ` · ${game === "matt" ? "Matt" : "Kostya"}’s game` : "");
-  document.querySelector("[data-recent]").innerHTML = moves.slice(1).map(m => `<i>${esc(m.move)}</i>`).join("");
+  const r = document.querySelector("[data-recent]"); if (r) r.innerHTML = moves.slice(1).map(m => `<i>${esc(m.move)}</i>`).join("");
 }
 function readMove(text) {
   let t = text.trim().replace(/^!\s*0-0-0/, "!O-O-O").replace(/^!\s*0-0/, "!O-O");
@@ -375,7 +375,7 @@ function renderGuess() {
     : `<div class="lb-empty">No guesses yet. Be the first!</div>`;
   const most = [...rows].sort((a, b) => b[1].g - a[1].g)[0];
   const waiting = Object.keys(guess.pending).length;
-  document.querySelector("[data-lb-foot]").innerHTML =
+  const foot = document.querySelector("[data-lb-foot]"); if (foot) foot.innerHTML =
     [most ? `Most guesses: <b>${esc(most[0])}</b> (${most[1].g})` : "", waiting ? `${waiting} waiting` : ""].filter(Boolean).join(" · ");
 }
 let rotOn = "move";
