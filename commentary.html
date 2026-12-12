@@ -66,11 +66,7 @@ header .fam{position:absolute;right:34px;top:25px;width:300px}
 .rot{grid-area:1/1;min-width:0;opacity:0;transition:opacity .7s;pointer-events:none}
 .rot.on{opacity:1}
 .lb{display:flex;align-items:center;gap:12px;font-weight:900;font-size:25px;margin:4px 0;white-space:nowrap}
-.lb i{width:28px;height:28px;border-radius:50%;flex:none;position:relative;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25),0 2px 6px rgba(0,0,0,.4)}
-.lb i::after{content:"";position:absolute;inset:6px;border-radius:50%;border:2px solid rgba(255,255,255,.45)}
-.lb i.m1{background:radial-gradient(circle at 35% 30%,#fff3b0,#f5c518 45%,#b8860b)}
-.lb i.m2{background:radial-gradient(circle at 35% 30%,#ffffff,#c9ced6 45%,#8a9099)}
-.lb i.m3{background:radial-gradient(circle at 35% 30%,#ffd9b3,#cd7f32 45%,#8b4f1c)}
+.lb svg{width:30px;height:40px;flex:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}
 .lb span{overflow:hidden;text-overflow:ellipsis;min-width:0;font-weight:500}
 .lb b{margin-left:auto;color:var(--yellow);font-size:30px;font-weight:500;font-variant-numeric:tabular-nums}
 .lb b small{font-size:1em;color:var(--dim);margin:0 2px}
@@ -327,12 +323,28 @@ function onMoves(p, sans) {
   }
   saveG(); renderGuess();
 }
+// Medal: ribbon in two colours, then a metal disc with a rim and a star.
+const MEDALS = [
+  ["#fff3b0", "#f5c518", "#a87900"],   // gold
+  ["#ffffff", "#c9ced6", "#7d838c"],   // silver
+  ["#ffd9b3", "#cd7f32", "#7a4416"],   // bronze
+];
+function medal(i) {
+  const [hi, mid, lo] = MEDALS[i], id = "md" + i;
+  return `<svg viewBox="0 0 30 40" aria-label="${["Gold", "Silver", "Bronze"][i]}">
+    <defs><radialGradient id="${id}" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="${hi}"/><stop offset=".5" stop-color="${mid}"/><stop offset="1" stop-color="${lo}"/></radialGradient></defs>
+    <path d="M4 0h8l6 16h-8z" fill="#3b7ddd"/><path d="M26 0h-8l-6 16h8z" fill="#e5484d"/>
+    <circle cx="15" cy="27" r="12" fill="url(#${id})" stroke="${lo}" stroke-width="1.5"/>
+    <circle cx="15" cy="27" r="8.5" fill="none" stroke="${hi}" stroke-opacity=".7" stroke-width="1"/>
+    <path d="M15 21.2l1.7 3.5 3.8.5-2.8 2.7.7 3.8-3.4-1.8-3.4 1.8.7-3.8-2.8-2.7 3.8-.5z" fill="${lo}" fill-opacity=".85"/>
+  </svg>`;
+}
 function renderGuess() {
   const box = document.querySelector("[data-board-lb]"); if (!box) return;
   const rows = Object.entries(guess.stats);
   const top = [...rows].sort((a, b) => b[1].c - a[1].c || a[1].g - b[1].g).slice(0, 3);
   box.innerHTML = top.length
-    ? top.map(([n, s], i) => `<div class="lb"><i class="m${i + 1}" title="${["Gold", "Silver", "Bronze"][i]}"></i><span>${esc(n)}</span><b>${s.c}<small>/</small>${s.g}</b></div>`).join("")
+    ? top.map(([n, s], i) => `<div class="lb">${medal(i)}<span>${esc(n)}</span><b>${s.c}<small>/</small>${s.g}</b></div>`).join("")
     : `<div class="lb-empty">No guesses yet. Be the first!</div>`;
   const most = [...rows].sort((a, b) => b[1].g - a[1].g)[0];
   const waiting = Object.values(guess.pending).filter(g => g.game === state.focus).length;
