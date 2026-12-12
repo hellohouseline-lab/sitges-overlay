@@ -307,6 +307,9 @@ const saveG = () => { try { if (!MOCK) localStorage.setItem(GKEY, JSON.stringify
 const normSan = m => String(m).replace(/[+#!?]/g, "").replace(/0/g, "O");
 // One waiting guess per person per game; a new guess for the same game replaces it.
 function placeGuess(who, move, game = state.focus) {
+  // Shared chat (Stream Together) shows the same message in several channels: count it once.
+  const prev = guess.pending[who + "|" + game];
+  if (prev && prev.move === move) return;
   guess.pending[who + "|" + game] = { who, move, game };
   suggest(move, who, game);
   saveG(); renderGuess();
