@@ -282,11 +282,11 @@ function pollAll() { PEOPLE.forEach(pollFeed); }
    Reads Twitch chat anonymously (no login). Anyone typing "!" and a move, e.g. "!Nf3", shows up. */
 const SAN = /^!\s*((?:[KQRBN][a-h]?[1-8]?x?[a-h][1-8]|[a-h](?:x[a-h])?[1-8](?:=[QRBN])?|O-O(?:-O)?)[+#]?[!?]{0,2})(?:\s|$)/;
 const moves = [];
-function suggest(move, by) {
+function suggest(move, by, game) {
   moves.unshift({ move, by }); moves.length = Math.min(moves.length, 6);
   const b = document.querySelector("[data-move]"); if (!b) return;
   b.textContent = move; b.classList.remove("new", "empty"); void b.offsetWidth; b.classList.add("new");
-  document.querySelector("[data-mover]").textContent = by ? "from " + by : "";
+  document.querySelector("[data-mover]").textContent = (by ? "from " + by : "") + (game ? ` · ${game === "matt" ? "Matt" : "Kostya"}’s game` : "");
   document.querySelector("[data-recent]").innerHTML = moves.slice(1).map(m => `<i>${esc(m.move)}</i>`).join("");
 }
 function readMove(text) {
@@ -303,9 +303,10 @@ let guess = { stats: {}, pending: {}, ply: {} };
 try { const g = JSON.parse(localStorage.getItem(GKEY)); if (g && !MOCK) guess = { ...guess, ...g }; } catch {}
 const saveG = () => { try { if (!MOCK) localStorage.setItem(GKEY, JSON.stringify(guess)); } catch {} };
 const normSan = m => String(m).replace(/[+#!?]/g, "").replace(/0/g, "O");
-function placeGuess(who, move) {
-  guess.pending[who] = { move, game: state.focus };
-  suggest(move, who);
+// One waiting guess per person per game; a new guess for the same game replaces it.
+function placeGuess(who, move, game = state.focus) {
+  guess.pending[who + "|" + game] = { who, move, game };
+  suggest(move, who, game);
   saveG(); renderGuess();
 }
 function onMoves(p, sans) {
@@ -313,11 +314,12 @@ function onMoves(p, sans) {
   guess.ply[p] = sans.length;
   if (prev !== undefined && sans.length > prev) {
     const played = normSan(sans[prev]);
-    for (const [who, g] of Object.entries(guess.pending)) {
+    for (const [key, g] of Object.entries(guess.pending)) {
       if (g.game !== p) continue;
+      const who = g.who || key.split("|")[0];
       const st = guess.stats[who] || (guess.stats[who] = { c: 0, g: 0 });
       st.g++; if (normSan(g.move) === played) st.c++;
-      delete guess.pending[who];
+      delete guess.pending[key];
     }
     guess.last = { game: p, move: sans[prev] };
   }
@@ -347,13 +349,13 @@ function renderGuess() {
     ? top.map(([n, s], i) => `<div class="lb">${medal(i)}<span>${esc(n)}</span><b>${s.c}<small>/</small>${s.g}</b></div>`).join("")
     : `<div class="lb-empty">No guesses yet. Be the first!</div>`;
   const most = [...rows].sort((a, b) => b[1].g - a[1].g)[0];
-  const waiting = Object.values(guess.pending).filter(g => g.game === state.focus).length;
+  const waiting = Object.keys(guess.pending).length;
   document.querySelector("[data-lb-foot]").innerHTML =
     [guess.last && guess.last.game === state.focus ? `Last move: <b>${esc(guess.last.move)}</b>` : "", most ? `Most guesses: <b>${esc(most[0])}</b> (${most[1].g})` : "", waiting ? `${waiting} waiting` : ""].filter(Boolean).join(" · ");
 }
 let rotOn = "move";
 function rotate() {
-  const canGuess = MOCK || REPLAY || !!roundId(state.feed[state.focus]);
+  const canGuess = MOCK || REPLAY || PEOPLE.some(p => roundId(state.feed[p]));
   rotOn = canGuess && rotOn === "move" ? "guess" : "move";
   document.querySelectorAll("[data-rot]").forEach(e => e.classList.toggle("on", e.dataset.rot === rotOn));
 }
@@ -369,8 +371,11 @@ function connectChat() {
     if (line.startsWith("PING")) return ws.send("PONG :tmi.twitch.tv");
     const m = line.match(/^(?:@(\S+) )?:([^!\s]+)!\S* PRIVMSG #\S+ :(.*)$/); if (!m) return;
     const name = ((m[1] || "").match(/(?:^|;)display-name=([^;]*)/) || [])[1] || m[2];
-    const g = m[3].trim().match(/^!guess\s+(\S+)/i);
-    if (g) { const mv = readMove("!" + g[1]); if (mv) placeGuess(name, mv); return; }
+    const g = m[3].trim().match(/^!guess(?:\s*(m|matt|k|kostya)(?=\s))?\s+(\S+)/i);
+    if (g) {
+      const game = !g[1] ? state.focus : g[1][0].toLowerCase() === "m" ? "matt" : "kostya";
+      const mv = readMove("!" + g[2]); if (mv) placeGuess(name, mv, game); return;
+    }
     return;   // only !guess counts
   });
   ws.onclose = () => setTimeout(connectChat, 5000);
@@ -449,12 +454,12 @@ function build() {
       ${PEOPLE.map(p => `<div class="info-game"><i class="side" data-side="${p}"></i><div class="g"><div class="g1"><span data-short="${p}"></span><small data-rating="${p}"></small></div><div class="g2">vs <span data-opp="${p}"></span><small data-opprating="${p}"></small></div></div><b class="pts" data-pts="${p}"></b></div>`).join("")}
       <div class="rotwrap">
       <div class="rot on" data-rot="move">
-      <div class="info-lbl" style="margin-top:14px">CHAT’S LATEST GUESS <small>Type !guess and a move, e.g. !guess Nf3</small></div>
+      <div class="info-lbl" style="margin-top:14px">CHAT’S LATEST GUESS <small>!guess M Nf3 for Matt · !guess K Nf3 for Kostya</small></div>
       <div class="info-move"><b data-move class="empty">Waiting for chat…</b><span data-mover></span></div>
       <div class="info-recent" data-recent></div>
       </div>
       <div class="rot" data-rot="guess">
-        <div class="info-lbl" style="margin-top:14px">GUESS THE MOVE <small>Type !guess and a move, e.g. !guess Nf3</small></div>
+        <div class="info-lbl" style="margin-top:14px">GUESS THE MOVE <small>!guess M Nf3 for Matt · !guess K Nf3 for Kostya</small></div>
         <div data-board-lb></div>
         <div class="lb-foot" data-lb-foot></div>
       </div>
