@@ -72,7 +72,8 @@ header .fam{position:absolute;right:34px;top:25px;width:300px}
 .lb i.m2{background:radial-gradient(circle at 35% 30%,#ffffff,#c9ced6 45%,#8a9099)}
 .lb i.m3{background:radial-gradient(circle at 35% 30%,#ffd9b3,#cd7f32 45%,#8b4f1c)}
 .lb span{overflow:hidden;text-overflow:ellipsis;min-width:0;font-weight:500}
-.lb b{margin-left:auto;color:var(--yellow);font-size:30px}
+.lb b{margin-left:auto;color:var(--yellow);font-size:30px;font-weight:500;font-variant-numeric:tabular-nums}
+.lb b small{font-size:1em;color:var(--dim);margin:0 2px}
 .lb em{font-style:normal;font-size:17px;color:var(--dim);font-weight:700;width:58px}
 .lb-empty{font-size:22px;font-weight:700;color:#c7cbdd;margin:10px 0}
 .lb-foot{font-size:18px;font-weight:700;color:var(--dim);margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -331,7 +332,7 @@ function renderGuess() {
   const rows = Object.entries(guess.stats);
   const top = [...rows].sort((a, b) => b[1].c - a[1].c || a[1].g - b[1].g).slice(0, 3);
   box.innerHTML = top.length
-    ? top.map(([n, s], i) => `<div class="lb"><i class="m${i + 1}" title="${["Gold", "Silver", "Bronze"][i]}"></i><span>${esc(n)}</span><b>${s.c}</b><em>of ${s.g}</em></div>`).join("")
+    ? top.map(([n, s], i) => `<div class="lb"><i class="m${i + 1}" title="${["Gold", "Silver", "Bronze"][i]}"></i><span>${esc(n)}</span><b>${s.c}<small>/</small>${s.g}</b></div>`).join("")
     : `<div class="lb-empty">No guesses yet. Be the first!</div>`;
   const most = [...rows].sort((a, b) => b[1].g - a[1].g)[0];
   const waiting = Object.values(guess.pending).filter(g => g.game === state.focus).length;
