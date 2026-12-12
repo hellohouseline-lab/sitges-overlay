@@ -253,7 +253,7 @@ async function pollFeed(p) {
       const n = Math.min(sans.length, 1 + Math.floor((Date.now() - T0) / REPLAY_STEP));
       sans = sans.slice(0, n);
       const t = document.querySelector("[data-replay]");
-      if (t) t.innerHTML = `<b>TEST GAME</b> ${esc(tag("White"))} vs ${esc(tag("Black"))}<br>Last move: <b>${Math.ceil(n / 2)}${n % 2 ? "." : "…"} ${esc(sans[n - 1] || "")}</b> · next move in ${Math.ceil((REPLAY_STEP - (Date.now() - T0) % REPLAY_STEP) / 1000)}s · type <b>!guess</b> and a move in chat`;
+      if (t) t.innerHTML = `<b>TEST GAME</b> ${esc(tag("White"))} vs ${esc(tag("Black"))}<br>Last move: <b>${Math.ceil(n / 2)}${n % 2 ? "." : "…"} ${esc(sans[n - 1] || "")}</b> · next move in ${Math.ceil((REPLAY_STEP - (Date.now() - T0) % REPLAY_STEP) / 1000)}s · type <b>!guessM</b> and a move in chat`;
       onMoves(p, sans);
       return;
     }
