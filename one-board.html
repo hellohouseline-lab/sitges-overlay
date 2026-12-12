@@ -48,6 +48,7 @@ header .fam{position:absolute;right:34px;top:25px;width:300px}
 .info-round b{color:var(--yellow);font-size:30px;letter-spacing:0}
 .info-round span{font-size:16px}
 .info-lbl{font-size:22px;font-weight:900;letter-spacing:.1em;color:#d9dcea;margin:12px 0 6px}
+.info-lbl small .cmd{color:#fff;font-weight:900}
 .info-lbl small{display:block;letter-spacing:.01em;font-weight:700;font-size:21px;color:var(--yellow);margin-top:2px}
 .info-game{display:flex;align-items:center;gap:12px;margin:8px 0;white-space:nowrap}
 .info-game .side{width:20px;height:20px}
@@ -454,12 +455,12 @@ function build() {
       ${PEOPLE.map(p => `<div class="info-game"><i class="side" data-side="${p}"></i><div class="g"><div class="g1"><span data-short="${p}"></span><small data-rating="${p}"></small></div><div class="g2">vs <span data-opp="${p}"></span><small data-opprating="${p}"></small></div></div><b class="pts" data-pts="${p}"></b></div>`).join("")}
       <div class="rotwrap">
       <div class="rot on" data-rot="move">
-      <div class="info-lbl" style="margin-top:14px">CHAT’S LATEST GUESS <small>!guessM Nf3 for Matt · !guessK Nf3 for Kostya</small></div>
+      <div class="info-lbl" style="margin-top:14px">CHAT’S LATEST GUESS <small><b class="cmd">!guessM</b> Nf3 for Matt · <b class="cmd">!guessK</b> Nf3 for Kostya</small></div>
       <div class="info-move"><b data-move class="empty">Waiting for chat…</b><span data-mover></span></div>
       <div class="info-recent" data-recent></div>
       </div>
       <div class="rot" data-rot="guess">
-        <div class="info-lbl" style="margin-top:14px">GUESS THE MOVE <small>!guessM Nf3 for Matt · !guessK Nf3 for Kostya</small></div>
+        <div class="info-lbl" style="margin-top:14px">GUESS THE MOVE <small><b class="cmd">!guessM</b> Nf3 for Matt · <b class="cmd">!guessK</b> Nf3 for Kostya</small></div>
         <div data-board-lb></div>
         <div class="lb-foot" data-lb-foot></div>
       </div>
