@@ -470,7 +470,7 @@ function build() {
     h += cam("kostya", rx + cw + 10, 110 + ch, cw, ch, .5);
     // bottom row: two cards lined up under the cams (no chat panel)
     const by = 120 + 2 * ch, bh = 1056 - by;
-    const cmds = `<div class="cmds"><div><b class="cmd">!guessM</b> Nf3 for Matt</div><div><b class="cmd">!guessK</b> Nf3 for Kostya</div></div>`;
+    const cmds = `<div class="cmds"><div><b class="cmd">!guessM</b> for Matt · <b class="cmd">!guessK</b> for Kostya</div></div>`;
     h += `<div class="card info games" style="${box(rx, by, cw, bh)};animation-delay:.6s">
       <div class="info-lbl">TODAY’S GAMES <small style="display:inline;color:var(--dim);font-size:16px;margin-left:6px">· SCORE</small></div>
       ${PEOPLE.map(p => `<div class="info-game"><i class="side" data-side="${p}"></i><div class="g"><div class="g1"><span data-short="${p}"></span><small data-rating="${p}"></small></div><div class="g2">vs <span data-opp="${p}"></span><small data-opprating="${p}"></small></div><div class="g3"><span data-coltxt="${p}"></span> · ${p === "matt" ? "Group B" : "Group A"}</div></div><b class="pts" data-pts="${p}"></b></div>`).join("")}
