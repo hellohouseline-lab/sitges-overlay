@@ -67,6 +67,11 @@ header .fam{position:absolute;right:34px;top:14px;height:66px}
 .games .g1{font-size:32px}.games .g2{font-size:22px;margin-top:2px}.games .g3{font-size:19px;margin-top:5px}
 .games .pts{font-size:40px}.games .pts small{font-size:20px}
 .games.compact .g1{font-size:27px}.games.compact .g2{font-size:19px}.games.compact .g3{font-size:16px;margin-top:3px}.games.compact .pts{font-size:34px}
+.strip{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;padding:8px 18px}
+.strip .info-lbl{margin:0 0 2px;font-size:17px}.strip .cmds{font-size:19px;margin:0}
+.strip .info-move{flex-direction:column;align-items:flex-start;gap:0}
+.strip .info-move b{font-size:44px}.strip .info-move b.empty{font-size:22px;padding:0}
+.strip .info-move span{font-size:17px;max-width:100%}
 .wide{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:34px}
 .wide .info-move b{font-size:60px}
 .wide .lb{font-size:27px;margin:4px 0}
@@ -464,6 +469,15 @@ function build() {
     h += playerCam("kostya", 1397, 100, 495, 285, .35);
     h += cam("commentator", 892, 395, 690, 661, .45);
     h += chat(1592, 395, 300, 661);
+  } else if (SPLIT) {
+    // a board space each side (Matt left, Kostya right); the four cams stacked in the middle,
+    // with just a slim "latest guess" strip under them
+    const mw = 400, mx = (1920 - mw) / 2, ch = 200;
+    ["commentator", "commentator2", "matt", "kostya"].forEach((c, i) => h += cam(c, mx, 100 + i * (ch + 10), mw, ch, .2 + i * .1));
+    const sy = 100 + 4 * (ch + 10);
+    h += `<div class="card info strip" style="${box(mx, sy, mw, 1056 - sy)};animation-delay:.7s">
+      <div><div class="info-lbl">LATEST GUESS</div><div class="cmds"><div><b class="cmd">!guessM</b> for Matt</div><div><b class="cmd">!guessK</b> for Kostya</div></div></div>
+      <div class="info-move"><b data-move class="empty">Waiting…</b><span data-mover></span></div></div>`;
   } else if (COMM) {
     // a tall blank space for a chess.com screen capture (names, clocks, eval bar and board),
     // two commentators on top, both players under them, an info card and chat below
