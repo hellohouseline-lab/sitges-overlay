@@ -184,6 +184,7 @@ const GROUP = { matt: "GROUP B", kostya: "GROUP A" };
 const PEOPLE = ["matt", "kostya"];
 const q = new URLSearchParams(location.search);
 const MOCK = q.has("mock");
+const GREEN = q.has("green");   // for apps that can’t do see-through browser sources: cam spots go pure green, remove with a Chroma Key filter
 const KEY = "sitges2026-v2";
 const START = 90 * 60e3, INC = 30e3, BONUS = 30 * 60e3;   // 90 min / 40 moves + 30 min, 30 s a move
 
@@ -571,7 +572,7 @@ function paintBg() {
       <ellipse cx="1600" cy="950" rx="900" ry="600" fill="url(#glow2)"><animate attributeName="cx" values="1700;500;1700" dur="41s" repeatCount="indefinite"/></ellipse>
       ${fall}
       <rect y="1074" width="1920" height="6" fill="#fbbf11"/>
-    </g>`;
+    </g>${GREEN ? rects.replaceAll('fill="#000"', 'fill="#00ff00"') : ""}`;
   if (q.has("still")) { const s = document.getElementById("bg"); s.pauseAnimations(); s.setCurrentTime(7); }
 }
 
