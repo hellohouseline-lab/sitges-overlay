@@ -59,6 +59,16 @@ header .fam{position:absolute;right:34px;top:14px;height:66px}
 .info-game .g small{font-weight:700;font-size:.78em;color:var(--dim);margin-left:7px}
 .info-game .pts{color:var(--yellow);font-size:30px;font-weight:900}
 .info-game .pts small{font-size:16px;color:var(--dim)}
+.info-game{margin:14px 0}
+.games{display:flex;flex-direction:column}
+.games .info-game{flex:1;margin:0;border-top:2px solid #2b2f47}
+.games .info-lbl+.info-game{border-top:0}
+.games .info-game .side{width:26px;height:26px}
+.games .g1{font-size:32px}.games .g2{font-size:22px;margin-top:2px}.games .g3{font-size:19px;margin-top:5px}
+.games .pts{font-size:40px}.games .pts small{font-size:20px}
+.info-game .g3{font-weight:700;font-size:17px;color:var(--yellow);margin-top:3px;letter-spacing:.03em}
+.cmds{font-size:19px;font-weight:700;color:var(--yellow);line-height:1.3;margin-bottom:4px}
+.cmds .cmd{color:#fff;font-weight:900}
 .info-move{display:flex;align-items:baseline;gap:14px;white-space:nowrap;overflow:hidden}
 .info-move b{font-size:44px;font-weight:900;color:var(--yellow);line-height:1.05}
 .info-move b.empty{font-size:26px;color:var(--dim);padding:10px 0}
@@ -458,24 +468,21 @@ function build() {
     h += cam("commentator2", rx + cw + 10, 100, cw, ch, .3);
     h += cam("matt", rx, 110 + ch, cw, ch, .4);
     h += cam("kostya", rx + cw + 10, 110 + ch, cw, ch, .5);
-    const by = 120 + 2 * ch, bh = 1056 - by, iw = 480;
-    h += `<div class="card info" style="${box(rx, by, iw, bh)};animation-delay:.6s">
+    // bottom row: two cards lined up under the cams (no chat panel)
+    const by = 120 + 2 * ch, bh = 1056 - by;
+    const cmds = `<div class="cmds"><div><b class="cmd">!guessM</b> Nf3 for Matt</div><div><b class="cmd">!guessK</b> Nf3 for Kostya</div></div>`;
+    h += `<div class="card info games" style="${box(rx, by, cw, bh)};animation-delay:.6s">
       <div class="info-lbl">TODAY’S GAMES <small style="display:inline;color:var(--dim);font-size:16px;margin-left:6px">· SCORE</small></div>
-      ${PEOPLE.map(p => `<div class="info-game"><i class="side" data-side="${p}"></i><div class="g"><div class="g1"><span data-short="${p}"></span><small data-rating="${p}"></small></div><div class="g2">vs <span data-opp="${p}"></span><small data-opprating="${p}"></small></div></div><b class="pts" data-pts="${p}"></b></div>`).join("")}
-      <div class="rotwrap">
-      <div class="rot on" data-rot="move">
-      <div class="info-lbl" style="margin-top:8px">CHAT’S LATEST GUESS <small><b class="cmd">!guessM</b> Nf3 for Matt · <b class="cmd">!guessK</b> for Kostya</small></div>
-      <div class="info-move"><b data-move class="empty">Waiting for chat…</b><span data-mover></span></div>
-      <div class="info-recent" data-recent></div>
-      </div>
-      <div class="rot" data-rot="guess">
-        <div class="info-lbl" style="margin-top:8px">GUESS THE MOVE <small><b class="cmd">!guessM</b> Nf3 for Matt · <b class="cmd">!guessK</b> for Kostya</small></div>
-        <div data-board-lb></div>
-        <div class="lb-foot" data-lb-foot></div>
-      </div>
-      </div>
+      ${PEOPLE.map(p => `<div class="info-game"><i class="side" data-side="${p}"></i><div class="g"><div class="g1"><span data-short="${p}"></span><small data-rating="${p}"></small></div><div class="g2">vs <span data-opp="${p}"></span><small data-opprating="${p}"></small></div><div class="g3"><span data-coltxt="${p}"></span> · ${p === "matt" ? "Group B" : "Group A"}</div></div><b class="pts" data-pts="${p}"></b></div>`).join("")}
     </div>`;
-    h += chat(rx + iw + 10, by, rw - iw - 10, bh);
+    h += `<div class="card info" style="${box(rx + cw + 10, by, cw, bh)};animation-delay:.7s">
+      <div class="info-lbl">CHAT’S LATEST GUESS</div>
+      ${cmds}
+      <div class="info-move"><b data-move class="empty">Waiting for chat…</b><span data-mover></span></div>
+      <div class="info-lbl" style="margin-top:10px">LEADERBOARD</div>
+      <div data-board-lb></div>
+      <div class="lb-foot" data-lb-foot></div>
+    </div>`;
   } else {
     // a big board each side; three cameras and a small chat stacked between them
     const s = 676, w = Math.round(s * EVAL), mx = 28 + w + 12, mw = 420, ch = 236;
@@ -569,6 +576,7 @@ function render() {
   document.querySelectorAll("[data-opprating]").forEach(e => e.textContent = state.oppRating[e.dataset.opprating] || "");
   document.querySelectorAll("[data-opp]").forEach(e => e.textContent = state.opp[e.dataset.opp] || "TBC");
   document.querySelectorAll("[data-side]").forEach(e => e.className = "side " + state.colour[e.dataset.side]);
+  document.querySelectorAll("[data-coltxt]").forEach(e => e.textContent = { w: "Playing White", b: "Playing Black" }[state.colour[e.dataset.coltxt]] || "Colour TBC");
   renderBoards(); tick();
 }
 
