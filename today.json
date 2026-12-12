@@ -7,7 +7,15 @@
     "matt": "Matt Perchard",
     "kostya": "IM Kostya Kavutskiy"
   },
+  "rating": {
+    "matt": "1795",
+    "kostya": "2323"
+  },
   "opp": {
+    "matt": "",
+    "kostya": ""
+  },
+  "oppRating": {
     "matt": "",
     "kostya": ""
   },

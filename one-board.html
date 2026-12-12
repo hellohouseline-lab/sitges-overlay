@@ -43,23 +43,25 @@ header .fam{position:absolute;right:34px;top:25px;width:300px}
 .chat h4{font-size:15px;font-weight:900;letter-spacing:.3em;color:var(--navy);background:var(--yellow);padding:11px 0 9px;text-align:center}
 .chat .hint{position:static;flex:1;background:transparent;border-radius:0;font-size:21px;padding:0 20px}
 .chat .hint small{font-size:14px}
-.info{padding:16px 22px}
+.info{padding:12px 22px}
 .info-round{font-weight:900;font-size:24px;letter-spacing:.2em;color:var(--dim)}
 .info-round b{color:var(--yellow);font-size:30px;letter-spacing:0}
 .info-round span{font-size:16px}
-.info-lbl{font-size:17px;font-weight:900;letter-spacing:.14em;color:var(--dim);margin:14px 0 6px}
-.info-lbl small{display:block;letter-spacing:.02em;font-weight:700;font-size:17px;color:#c7cbdd;margin-top:4px}
-.info-game{display:flex;align-items:center;gap:10px;font-weight:900;font-size:24px;margin:6px 0;white-space:nowrap}
-.info-game .side{width:18px;height:18px}
-.info-game .pts{margin-left:auto;padding-left:12px;color:var(--yellow);font-size:26px}
-.info-game .pts small{font-size:15px;color:var(--dim)}
-.info-game em{font-style:normal;font-weight:500;font-size:16px;color:var(--dim)}
-.info-game [data-opp]{overflow:hidden;text-overflow:ellipsis;color:#d9dcea;min-width:0}
+.info-lbl{font-size:22px;font-weight:900;letter-spacing:.1em;color:#d9dcea;margin:12px 0 6px}
+.info-lbl small{display:block;letter-spacing:.01em;font-weight:700;font-size:21px;color:var(--yellow);margin-top:2px}
+.info-game{display:flex;align-items:center;gap:12px;margin:8px 0;white-space:nowrap}
+.info-game .side{width:20px;height:20px}
+.info-game .g{flex:1;min-width:0;line-height:1.15}
+.info-game .g1{font-weight:900;font-size:25px}
+.info-game .g2{font-weight:700;font-size:19px;color:#c7cbdd;overflow:hidden;text-overflow:ellipsis}
+.info-game .g small{font-weight:700;font-size:.78em;color:var(--dim);margin-left:7px}
+.info-game .pts{color:var(--yellow);font-size:30px;font-weight:900}
+.info-game .pts small{font-size:16px;color:var(--dim)}
 .info-move{display:flex;align-items:baseline;gap:14px;white-space:nowrap;overflow:hidden}
-.info-move b{font-size:72px;font-weight:900;color:var(--yellow);line-height:1.05}
-.info-move b.empty{font-size:30px;color:#c7cbdd;padding:14px 0}
+.info-move b{font-size:50px;font-weight:900;color:var(--yellow);line-height:1.05}
+.info-move b.empty{font-size:26px;color:var(--dim);padding:10px 0}
 .info-move b.new{animation:bump .9s cubic-bezier(.2,1.6,.4,1)}
-.info-move span{font-size:24px;font-weight:700;color:#c7cbdd;overflow:hidden;text-overflow:ellipsis}
+.info-move span{font-size:22px;font-weight:700;color:#c7cbdd;overflow:hidden;text-overflow:ellipsis}
 .rotwrap{display:grid;grid-template-columns:minmax(0,1fr)}
 .rot{grid-area:1/1;min-width:0;opacity:0;transition:opacity .7s;pointer-events:none}
 .rot.on{opacity:1}
@@ -69,7 +71,7 @@ header .fam{position:absolute;right:34px;top:25px;width:300px}
 .lb b{margin-left:auto;color:var(--yellow);font-size:30px}
 .lb em{font-style:normal;font-size:17px;color:var(--dim);font-weight:700;width:58px}
 .lb-empty{font-size:22px;font-weight:700;color:#c7cbdd;margin:10px 0}
-.lb-foot{font-size:17px;font-weight:700;color:var(--dim);margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lb-foot{font-size:18px;font-weight:700;color:var(--dim);margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lb-foot b{color:#fff}
 .info-recent{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap;height:40px;overflow:hidden}
 .info-recent i{font-style:normal;font-weight:900;font-size:22px;background:#2b2f47;border-radius:7px;padding:6px 12px 4px}
@@ -156,6 +158,8 @@ const newClock = () => ({ w: START, b: START, mw: 0, mb: 0, run: "", at: 0 });
 let state = {
   round: 1, focus: "matt", commentator: "", commentator2: "",
   names: { matt: "Matt Perchard", kostya: "IM Kostya Kavutskiy" },
+  rating: { matt: "1795", kostya: "2323" },
+  oppRating: { matt: "", kostya: "" },
   results: { matt: "", kostya: "" },
   opp: { matt: "", kostya: "" },
   colour: { matt: "w", kostya: "w" },
@@ -167,7 +171,7 @@ let state = {
 if (MOCK) {
   state.round = 1; state.results = { matt: "", kostya: "" };
   state.colour = { matt: "w", kostya: "b" };
-  state.opp = { matt: "Ana García", kostya: "GM Jules Moussard" };
+  state.opp = { matt: "Ana García", kostya: "GM Jules Moussard" }; state.oppRating = { matt: "1812", kostya: "2634" };
   state.commentator = "Commentator 1"; state.commentator2 = "Commentator 2";
   state.clock.matt = { w: 3822e3, b: 2955e3, mw: 14, mb: 14, run: "", at: 0 };
   state.clock.kostya = { w: 2470e3, b: 3131e3, mw: 19, mb: 18, run: "", at: 0 };
@@ -258,6 +262,9 @@ async function pollFeed(p) {
     if (seen[p] === sig) return;
     seen[p] = sig;
     state.opp[p] = opp; state.colour[p] = mine;
+    const oppElo = tag(mine === "w" ? "BlackElo" : "WhiteElo"), myElo = tag(mine === "w" ? "WhiteElo" : "BlackElo");
+    if (+oppElo) state.oppRating[p] = oppElo;
+    if (+myElo) state.rating[p] = myElo;
     const c = state.clock[p];
     let w = c.w, b = c.b;
     for (let i = ply - 1; i >= 0 && i >= ply - 2; i--) { if (i % 2 === 0) w = clks[i]; else b = clks[i]; }
@@ -355,7 +362,7 @@ function connectChat() {
 /* ---------- today's details, set centrally ----------
    On the hosted version the overlay reads today.json from the same site every 20 seconds,
    so Matt updates round, names, opponents and results once and every commentator gets them. */
-const SHARED = ["round", "focus", "commentator", "commentator2", "names", "opp", "colour", "results", "feed"];
+const SHARED = ["round", "focus", "commentator", "commentator2", "names", "rating", "opp", "oppRating", "colour", "results", "feed"];
 let todayRaw = "";
 async function pullToday() {
   if (MOCK || !/^https?:$/.test(location.protocol)) return;
@@ -421,9 +428,8 @@ function build() {
     h += cam("kostya", rx + cw + 10, 110 + ch, cw, ch, .5);
     const by = 120 + 2 * ch, bh = 1056 - by, iw = 500;
     h += `<div class="card info" style="${box(rx, by, iw, bh)};animation-delay:.6s">
-      <div class="info-round">ROUND <b data-round></b> <span>/ 10</span></div>
-      <div class="info-lbl">TODAY’S GAMES · SCORE</div>
-      ${PEOPLE.map(p => `<div class="info-game"><i class="side" data-side="${p}"></i><span data-short="${p}"></span><em>vs</em><span data-opp="${p}"></span><b class="pts" data-pts="${p}"></b></div>`).join("")}
+      <div class="info-lbl">TODAY’S GAMES <small style="display:inline;color:var(--dim);font-size:16px;margin-left:6px">· SCORE</small></div>
+      ${PEOPLE.map(p => `<div class="info-game"><i class="side" data-side="${p}"></i><div class="g"><div class="g1"><span data-short="${p}"></span><small data-rating="${p}"></small></div><div class="g2">vs <span data-opp="${p}"></span><small data-opprating="${p}"></small></div></div><b class="pts" data-pts="${p}"></b></div>`).join("")}
       <div class="rotwrap">
       <div class="rot on" data-rot="move">
       <div class="info-lbl" style="margin-top:14px">CHAT’S LATEST GUESS <small>Type !guess and a move, e.g. !guess Nf3</small></div>
@@ -527,6 +533,8 @@ function render() {
   const short = p => state.names[p].replace(/^(GM|IM|FM|CM|WGM|WIM|WFM) /, "").split(" ")[0];
   document.querySelectorAll("[data-short]").forEach(e => e.textContent = short(e.dataset.short));
   document.querySelectorAll("[data-pts]").forEach(e => e.innerHTML = `${fmt(points(state.results[e.dataset.pts]))}<small>/10</small>`);
+  document.querySelectorAll("[data-rating]").forEach(e => e.textContent = state.rating[e.dataset.rating] || "");
+  document.querySelectorAll("[data-opprating]").forEach(e => e.textContent = state.oppRating[e.dataset.opprating] || "");
   document.querySelectorAll("[data-opp]").forEach(e => e.textContent = state.opp[e.dataset.opp] || "TBC");
   document.querySelectorAll("[data-side]").forEach(e => e.className = "side " + state.colour[e.dataset.side]);
   renderBoards(); tick();
@@ -538,7 +546,7 @@ const first = p => p === "matt" ? "Matt" : "Kostya";
 function drawEditor() {
   const field = (label, path, value, hint = "") => `<div class="row"><label>${label}</label><input data-f="${path}" value="${esc(value)}" placeholder="${hint}"></div>`;
   const game = p => `<h3>${first(p)}’s game</h3>
-    <div class="row"><label>Opponent</label><input data-f="opp.${p}" value="${esc(state.opp[p])}" placeholder="Opponent name">
+    <div class="row"><label>Opponent</label><input data-f="opp.${p}" value="${esc(state.opp[p])}" placeholder="Opponent name"><input class="time" data-f="oppRating.${p}" value="${esc(state.oppRating[p])}" placeholder="Rating">
       <span style="font-weight:700">${first(p)} has</span>
       <button data-a="colour" data-p="${p}" data-v="w" class="${state.colour[p] === "w" ? "on" : ""}">White</button><button data-a="colour" data-p="${p}" data-v="b" class="${state.colour[p] === "b" ? "on" : ""}">Black</button></div>
     ${LAYOUT === "duo" ? "" : `    <div class="row"><label>Clocks</label><span>White</span><input class="time" data-t="${p}.w" value="${clockText(left(p, "w"))}"><span>Black</span><input class="time" data-t="${p}.b" value="${clockText(left(p, "b"))}">
