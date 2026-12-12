@@ -57,6 +57,7 @@ header .fam{position:absolute;right:34px;top:25px;width:300px}
 .info-game [data-opp]{overflow:hidden;text-overflow:ellipsis;color:#d9dcea;min-width:0}
 .info-move{display:flex;align-items:baseline;gap:14px;white-space:nowrap;overflow:hidden}
 .info-move b{font-size:72px;font-weight:900;color:var(--yellow);line-height:1.05}
+.info-move b.empty{font-size:30px;color:#c7cbdd;padding:14px 0}
 .info-move b.new{animation:bump .9s cubic-bezier(.2,1.6,.4,1)}
 .info-move span{font-size:24px;font-weight:700;color:#c7cbdd;overflow:hidden;text-overflow:ellipsis}
 .rotwrap{display:grid;grid-template-columns:minmax(0,1fr)}
@@ -220,15 +221,19 @@ const seen = {};
 const roundId = url => (String(url).match(/([A-Za-z0-9]{8})\/?(?:[#?].*)?$/) || [])[1];
 const surname = p => state.names[p].trim().split(/\s+/).pop().toLowerCase();
 const hms = t => t.split(":").reduce((a, n) => a * 60 + +n, 0) * 1000;
+// Test mode: ?replay=UllSBn76&as=Moussard replays that player's game from a Lichess round,
+// one move every REPLAY_STEP ms, on the board shown, so you can try !guess from your own chat.
+const REPLAY = q.get("replay"), REPLAY_AS = (q.get("as") || "").toLowerCase(), REPLAY_STEP = 20000, T0 = Date.now();
 async function pollFeed(p) {
-  const id = roundId(state.feed[p]);
-  if (!state.feed[p]) { feedStatus[p] = ""; return; }
+  if (REPLAY && p !== state.focus) return;
+  const id = REPLAY || roundId(state.feed[p]);
+  if (!REPLAY && !state.feed[p]) { feedStatus[p] = ""; return; }
   if (!id) { feedStatus[p] = "That doesn't look like a Lichess broadcast link"; return; }
   try {
     const res = await fetch(`https://lichess.org/api/broadcast/round/${id}.pgn`, { cache: "no-store" });
     if (!res.ok) throw new Error("Lichess said " + res.status);
     const games = (await res.text()).split(/\n\s*\n(?=\[Event )/);
-    const name = surname(p);
+    const name = REPLAY_AS || surname(p);
     const game = games.find(g => (/\[(White|Black) "([^"]*)"\]/g.exec(g) && [...g.matchAll(/\[(White|Black) "([^"]*)"\]/g)].some(m => m[2].toLowerCase().includes(name))));
     if (!game) { feedStatus[p] = `No game with “${name}” in that round yet`; return; }
     const tag = k => (game.match(new RegExp(`\\[${k} "([^"]*)"\\]`)) || [])[1] || "";
@@ -237,7 +242,15 @@ async function pollFeed(p) {
     const opp = (oppTitle ? oppTitle + " " : "") + oppRaw.split(",").map(x => x.trim()).reverse().join(" ").trim();
     const clks = [...game.matchAll(/\[%clk (\d+:\d+:\d+(?:\.\d+)?)\]/g)].map(m => hms(m[1]));
     const body = game.replace(/^\[.*\]\s*$/gm, " ").replace(/\{[^}]*\}/g, " ").replace(/\([^()]*\)/g, " ").replace(/\$\d+/g, " ");
-    const sans = body.split(/\s+/).map(t => t.replace(/^\d+\.+/, "")).filter(t => t && !/^(1-0|0-1|1\/2-1\/2|\*)$/.test(t));
+    let sans = body.split(/\s+/).map(t => t.replace(/^\d+\.+/, "")).filter(t => t && !/^(1-0|0-1|1\/2-1\/2|\*)$/.test(t));
+    if (REPLAY) {
+      const n = Math.min(sans.length, 1 + Math.floor((Date.now() - T0) / REPLAY_STEP));
+      sans = sans.slice(0, n);
+      const t = document.querySelector("[data-replay]");
+      if (t) t.innerHTML = `<b>TEST GAME</b> ${esc(tag("White"))} vs ${esc(tag("Black"))}<br>Last move: <b>${Math.ceil(n / 2)}${n % 2 ? "." : "…"} ${esc(sans[n - 1] || "")}</b> · next move in ${Math.ceil((REPLAY_STEP - (Date.now() - T0) % REPLAY_STEP) / 1000)}s · type <b>!guess</b> and a move in chat`;
+      onMoves(p, sans);
+      return;
+    }
     onMoves(p, sans);
     const result = tag("Result"), ply = clks.length;
     const sig = [id, ply, clks.at(-1), result, opp, mine].join("|");
@@ -264,7 +277,7 @@ const moves = [];
 function suggest(move, by) {
   moves.unshift({ move, by }); moves.length = Math.min(moves.length, 6);
   const b = document.querySelector("[data-move]"); if (!b) return;
-  b.textContent = move; b.classList.remove("new"); void b.offsetWidth; b.classList.add("new");
+  b.textContent = move; b.classList.remove("new", "empty"); void b.offsetWidth; b.classList.add("new");
   document.querySelector("[data-mover]").textContent = by ? "from " + by : "";
   document.querySelector("[data-recent]").innerHTML = moves.slice(1).map(m => `<i>${esc(m.move)}</i>`).join("");
 }
@@ -277,7 +290,7 @@ function readMove(text) {
    Viewers type "!guess Nf3". Each person has one guess at a time (a new one replaces it).
    When the next move of the game on screen arrives from the Lichess broadcast, every waiting
    guess is scored: +1 guessed for everyone, +1 correct if it matched. Kept in this OBS. */
-const GKEY = "sitges2026-guess";
+const GKEY = "sitges2026-guess" + (REPLAY ? "-test" : "");
 let guess = { stats: {}, pending: {}, ply: {} };
 try { const g = JSON.parse(localStorage.getItem(GKEY)); if (g && !MOCK) guess = { ...guess, ...g }; } catch {}
 const saveG = () => { try { if (!MOCK) localStorage.setItem(GKEY, JSON.stringify(guess)); } catch {} };
@@ -311,11 +324,11 @@ function renderGuess() {
   const most = [...rows].sort((a, b) => b[1].g - a[1].g)[0];
   const waiting = Object.values(guess.pending).filter(g => g.game === state.focus).length;
   document.querySelector("[data-lb-foot]").innerHTML =
-    [most ? `Most guesses: <b>${esc(most[0])}</b> (${most[1].g})` : "", waiting ? `${waiting} waiting` : ""].filter(Boolean).join(" · ");
+    [guess.last && guess.last.game === state.focus ? `Last move: <b>${esc(guess.last.move)}</b>` : "", most ? `Most guesses: <b>${esc(most[0])}</b> (${most[1].g})` : "", waiting ? `${waiting} waiting` : ""].filter(Boolean).join(" · ");
 }
 let rotOn = "move";
 function rotate() {
-  const canGuess = MOCK || !!roundId(state.feed[state.focus]);
+  const canGuess = MOCK || REPLAY || !!roundId(state.feed[state.focus]);
   rotOn = canGuess && rotOn === "move" ? "guess" : "move";
   document.querySelectorAll("[data-rot]").forEach(e => e.classList.toggle("on", e.dataset.rot === rotOn));
 }
@@ -414,7 +427,7 @@ function build() {
       <div class="rotwrap">
       <div class="rot on" data-rot="move">
       <div class="info-lbl" style="margin-top:14px">CHAT’S SUGGESTED MOVE <small>Type ! and a move in chat, e.g. !Nf3</small></div>
-      <div class="info-move"><b data-move>—</b><span data-mover></span></div>
+      <div class="info-move"><b data-move class="empty">Waiting for chat…</b><span data-mover></span></div>
       <div class="info-recent" data-recent></div>
       </div>
       <div class="rot" data-rot="guess">
@@ -597,7 +610,11 @@ addEventListener("resize", fit);
 if (q.has("still")) document.body.classList.add("still");
 load(); build(); fit(); render(); setInterval(tick, 200);
 pullToday(); setInterval(pullToday, 20000);
-if (LAYOUT === "duo") { connectChat(); renderGuess(); setInterval(rotate, 12000); }
+if (LAYOUT === "duo") { connectChat(); renderGuess(); if (REPLAY) rotate(); else setInterval(rotate, 12000); }
+if (REPLAY) {
+  document.getElementById("content").insertAdjacentHTML("beforeend", `<div class="card" data-replay style="left:28px;top:900px;width:900px;padding:18px 22px;font-size:24px;line-height:1.5;font-weight:700;color:#c7cbdd"></div>`);
+  setInterval(() => pollFeed(state.focus), 2000);
+}
 if (MOCK && LAYOUT === "duo") {
   guess.stats = { chessfan_jo: { c: 7, g: 15 }, pawnstorm99: { c: 5, g: 22 }, kingside_kev: { c: 4, g: 9 } };
   guess.pending = { a: { game: "matt" }, b: { game: "matt" }, c: { game: "matt" } }; renderGuess();
