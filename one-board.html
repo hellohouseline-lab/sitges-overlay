@@ -478,7 +478,7 @@ function build() {
     const cmds = `<div class="cmds"><div><b class="cmd">!guessM</b> for Matt</div><div><b class="cmd">!guessK</b> for Kostya</div></div>`;
     const games = `
       <div class="info-lbl">TODAY’S GAMES <small style="display:inline;color:var(--dim);font-size:16px;margin-left:6px">· SCORE</small></div>
-      ${PEOPLE.map(p => `<div class="info-game"><i class="side" data-side="${p}"></i><div class="g"><div class="g1"><span data-short="${p}"></span><small data-rating="${p}"></small></div><div class="g2">vs <span data-opp="${p}"></span><small data-opprating="${p}"></small></div><div class="g3"><span data-coltxt="${p}"></span> · ${p === "matt" ? "Group B" : "Group A"}</div></div><b class="pts" data-pts="${p}"></b></div>`).join("")}`;
+      ${["kostya", "matt"].map(p => `<div class="info-game"><i class="side" data-side="${p}"></i><div class="g"><div class="g1"><span data-short="${p}"></span><small data-rating="${p}"></small></div><div class="g2">vs <span data-opp="${p}"></span><small data-opprating="${p}"></small></div><div class="g3"><span data-coltxt="${p}"></span> · ${p === "matt" ? "Group B" : "Group A"}</div></div><b class="pts" data-pts="${p}"></b></div>`).join("")}`;
     const latest = `<div class="info-lbl">CHAT’S LATEST GUESS</div>
       ${cmds}
       <div class="info-move"><b data-move class="empty">Waiting for chat…</b><span data-mover></span></div>`;
