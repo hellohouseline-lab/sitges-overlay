@@ -18,6 +18,3 @@ Links: https://hellohouseline-lab.github.io/sitges-overlay/
 Right-click the overlay → **Interact** → press **E**. Set the round, commentator names and
 opponents, then click **Done**. OBS remembers them. The panel shows on stream while it's open.
 
-## Preview
-
-Add `?mock` to a link to see it with stand-in photos.
