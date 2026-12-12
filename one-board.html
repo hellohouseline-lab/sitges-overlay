@@ -66,8 +66,12 @@ header .fam{position:absolute;right:34px;top:25px;width:300px}
 .rot{grid-area:1/1;min-width:0;opacity:0;transition:opacity .7s;pointer-events:none}
 .rot.on{opacity:1}
 .lb{display:flex;align-items:center;gap:12px;font-weight:900;font-size:25px;margin:4px 0;white-space:nowrap}
-.lb i{font-style:normal;width:34px;height:34px;border-radius:8px;background:var(--yellow);color:var(--navy);display:flex;align-items:center;justify-content:center;font-size:20px;flex:none}
-.lb span{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.lb i{width:28px;height:28px;border-radius:50%;flex:none;position:relative;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25),0 2px 6px rgba(0,0,0,.4)}
+.lb i::after{content:"";position:absolute;inset:6px;border-radius:50%;border:2px solid rgba(255,255,255,.45)}
+.lb i.m1{background:radial-gradient(circle at 35% 30%,#fff3b0,#f5c518 45%,#b8860b)}
+.lb i.m2{background:radial-gradient(circle at 35% 30%,#ffffff,#c9ced6 45%,#8a9099)}
+.lb i.m3{background:radial-gradient(circle at 35% 30%,#ffd9b3,#cd7f32 45%,#8b4f1c)}
+.lb span{overflow:hidden;text-overflow:ellipsis;min-width:0;font-weight:500}
 .lb b{margin-left:auto;color:var(--yellow);font-size:30px}
 .lb em{font-style:normal;font-size:17px;color:var(--dim);font-weight:700;width:58px}
 .lb-empty{font-size:22px;font-weight:700;color:#c7cbdd;margin:10px 0}
@@ -327,7 +331,7 @@ function renderGuess() {
   const rows = Object.entries(guess.stats);
   const top = [...rows].sort((a, b) => b[1].c - a[1].c || a[1].g - b[1].g).slice(0, 3);
   box.innerHTML = top.length
-    ? top.map(([n, s], i) => `<div class="lb"><i>${i + 1}</i><span>${esc(n)}</span><b>${s.c}</b><em>of ${s.g}</em></div>`).join("")
+    ? top.map(([n, s], i) => `<div class="lb"><i class="m${i + 1}" title="${["Gold", "Silver", "Bronze"][i]}"></i><span>${esc(n)}</span><b>${s.c}</b><em>of ${s.g}</em></div>`).join("")
     : `<div class="lb-empty">No guesses yet. Be the first!</div>`;
   const most = [...rows].sort((a, b) => b[1].g - a[1].g)[0];
   const waiting = Object.values(guess.pending).filter(g => g.game === state.focus).length;
