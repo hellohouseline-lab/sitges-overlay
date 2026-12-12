@@ -1,0 +1,26 @@
+{
+  "round": 1,
+  "focus": "matt",
+  "commentator": "",
+  "commentator2": "",
+  "names": {
+    "matt": "Matt Perchard",
+    "kostya": "IM Kostya Kavutskiy"
+  },
+  "opp": {
+    "matt": "",
+    "kostya": ""
+  },
+  "colour": {
+    "matt": "w",
+    "kostya": "w"
+  },
+  "results": {
+    "matt": "",
+    "kostya": ""
+  },
+  "feed": {
+    "matt": "",
+    "kostya": ""
+  }
+}

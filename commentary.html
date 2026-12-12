@@ -59,6 +59,17 @@ header .fam{position:absolute;right:34px;top:25px;width:300px}
 .info-move b{font-size:72px;font-weight:900;color:var(--yellow);line-height:1.05}
 .info-move b.new{animation:bump .9s cubic-bezier(.2,1.6,.4,1)}
 .info-move span{font-size:24px;font-weight:700;color:#c7cbdd;overflow:hidden;text-overflow:ellipsis}
+.rotwrap{display:grid;grid-template-columns:minmax(0,1fr)}
+.rot{grid-area:1/1;min-width:0;opacity:0;transition:opacity .7s;pointer-events:none}
+.rot.on{opacity:1}
+.lb{display:flex;align-items:center;gap:12px;font-weight:900;font-size:25px;margin:4px 0;white-space:nowrap}
+.lb i{font-style:normal;width:34px;height:34px;border-radius:8px;background:var(--yellow);color:var(--navy);display:flex;align-items:center;justify-content:center;font-size:20px;flex:none}
+.lb span{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.lb b{margin-left:auto;color:var(--yellow);font-size:30px}
+.lb em{font-style:normal;font-size:17px;color:var(--dim);font-weight:700;width:58px}
+.lb-empty{font-size:22px;font-weight:700;color:#c7cbdd;margin:10px 0}
+.lb-foot{font-size:17px;font-weight:700;color:var(--dim);margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lb-foot b{color:#fff}
 .info-recent{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap;height:40px;overflow:hidden}
 .info-recent i{font-style:normal;font-weight:900;font-size:22px;background:#2b2f47;border-radius:7px;padding:6px 12px 4px}
 .fullmock{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;padding:8px}
@@ -225,6 +236,9 @@ async function pollFeed(p) {
     const oppRaw = tag(mine === "w" ? "Black" : "White"), oppTitle = tag(mine === "w" ? "BlackTitle" : "WhiteTitle");
     const opp = (oppTitle ? oppTitle + " " : "") + oppRaw.split(",").map(x => x.trim()).reverse().join(" ").trim();
     const clks = [...game.matchAll(/\[%clk (\d+:\d+:\d+(?:\.\d+)?)\]/g)].map(m => hms(m[1]));
+    const body = game.replace(/^\[.*\]\s*$/gm, " ").replace(/\{[^}]*\}/g, " ").replace(/\([^()]*\)/g, " ").replace(/\$\d+/g, " ");
+    const sans = body.split(/\s+/).map(t => t.replace(/^\d+\.+/, "")).filter(t => t && !/^(1-0|0-1|1\/2-1\/2|\*)$/.test(t));
+    onMoves(p, sans);
     const result = tag("Result"), ply = clks.length;
     const sig = [id, ply, clks.at(-1), result, opp, mine].join("|");
     feedStatus[p] = `Live: move ${Math.ceil(ply / 2) || 0}${result && result !== "*" ? " · finished " + result : ""}`;
@@ -259,6 +273,53 @@ function readMove(text) {
   t = t.replace(/^!\s*([kqrn])(?=[a-h1-8x])/, (_, c) => "!" + c.toUpperCase());   // !nf3 → Nf3 (b stays a pawn)
   const m = t.match(SAN); return m && m[1];
 }
+/* ---------- guess the move ----------
+   Viewers type "!guess Nf3". Each person has one guess at a time (a new one replaces it).
+   When the next move of the game on screen arrives from the Lichess broadcast, every waiting
+   guess is scored: +1 guessed for everyone, +1 correct if it matched. Kept in this OBS. */
+const GKEY = "sitges2026-guess";
+let guess = { stats: {}, pending: {}, ply: {} };
+try { const g = JSON.parse(localStorage.getItem(GKEY)); if (g && !MOCK) guess = { ...guess, ...g }; } catch {}
+const saveG = () => { try { if (!MOCK) localStorage.setItem(GKEY, JSON.stringify(guess)); } catch {} };
+const normSan = m => String(m).replace(/[+#!?]/g, "").replace(/0/g, "O");
+function placeGuess(who, move) {
+  guess.pending[who] = { move, game: state.focus };
+  saveG(); renderGuess();
+}
+function onMoves(p, sans) {
+  const prev = guess.ply[p];
+  guess.ply[p] = sans.length;
+  if (prev !== undefined && sans.length > prev) {
+    const played = normSan(sans[prev]);
+    for (const [who, g] of Object.entries(guess.pending)) {
+      if (g.game !== p) continue;
+      const st = guess.stats[who] || (guess.stats[who] = { c: 0, g: 0 });
+      st.g++; if (normSan(g.move) === played) st.c++;
+      delete guess.pending[who];
+    }
+    guess.last = { game: p, move: sans[prev] };
+  }
+  saveG(); renderGuess();
+}
+function renderGuess() {
+  const box = document.querySelector("[data-board-lb]"); if (!box) return;
+  const rows = Object.entries(guess.stats);
+  const top = [...rows].sort((a, b) => b[1].c - a[1].c || a[1].g - b[1].g).slice(0, 3);
+  box.innerHTML = top.length
+    ? top.map(([n, s], i) => `<div class="lb"><i>${i + 1}</i><span>${esc(n)}</span><b>${s.c}</b><em>of ${s.g}</em></div>`).join("")
+    : `<div class="lb-empty">No guesses yet. Be the first!</div>`;
+  const most = [...rows].sort((a, b) => b[1].g - a[1].g)[0];
+  const waiting = Object.values(guess.pending).filter(g => g.game === state.focus).length;
+  document.querySelector("[data-lb-foot]").innerHTML =
+    [most ? `Most guesses: <b>${esc(most[0])}</b> (${most[1].g})` : "", waiting ? `${waiting} waiting` : ""].filter(Boolean).join(" · ");
+}
+let rotOn = "move";
+function rotate() {
+  const canGuess = MOCK || !!roundId(state.feed[state.focus]);
+  rotOn = canGuess && rotOn === "move" ? "guess" : "move";
+  document.querySelectorAll("[data-rot]").forEach(e => e.classList.toggle("on", e.dataset.rot === rotOn));
+}
+
 let ws;
 function connectChat() {
   if (ws) { ws.onclose = null; ws.close(); ws = null; }
@@ -269,11 +330,32 @@ function connectChat() {
   ws.onmessage = e => e.data.split("\r\n").forEach(line => {
     if (line.startsWith("PING")) return ws.send("PONG :tmi.twitch.tv");
     const m = line.match(/^(?:@(\S+) )?:([^!\s]+)!\S* PRIVMSG #\S+ :(.*)$/); if (!m) return;
-    const move = readMove(m[3]); if (!move) return;
     const name = ((m[1] || "").match(/(?:^|;)display-name=([^;]*)/) || [])[1] || m[2];
+    const g = m[3].trim().match(/^!guess\s+(\S+)/i);
+    if (g) { const mv = readMove("!" + g[1]); if (mv) placeGuess(name, mv); return; }
+    const move = readMove(m[3]); if (!move) return;
     suggest(move, name);
   });
   ws.onclose = () => setTimeout(connectChat, 5000);
+}
+
+/* ---------- today's details, set centrally ----------
+   On the hosted version the overlay reads today.json from the same site every 20 seconds,
+   so Matt updates round, names, opponents and results once and every commentator gets them. */
+const SHARED = ["round", "focus", "commentator", "commentator2", "names", "opp", "colour", "results", "feed"];
+let todayRaw = "";
+async function pullToday() {
+  if (MOCK || !/^https?:$/.test(location.protocol)) return;
+  try {
+    const r = await fetch("today.json?t=" + Date.now(), { cache: "no-store" });
+    if (!r.ok) return;
+    const text = await r.text();
+    if (text === todayRaw) return;
+    todayRaw = text;
+    const t = JSON.parse(text);
+    for (const k of SHARED) if (t[k] !== undefined) state[k] = typeof t[k] === "object" && !Array.isArray(t[k]) ? { ...state[k], ...t[k] } : t[k];
+    render();
+  } catch {}
 }
 
 /* ---------- layout ---------- */
@@ -329,9 +411,18 @@ function build() {
       <div class="info-round">ROUND <b data-round></b> <span>/ 10</span></div>
       <div class="info-lbl">TODAY’S GAMES · SCORE</div>
       ${PEOPLE.map(p => `<div class="info-game"><i class="side" data-side="${p}"></i><span data-short="${p}"></span><em>vs</em><span data-opp="${p}"></span><b class="pts" data-pts="${p}"></b></div>`).join("")}
+      <div class="rotwrap">
+      <div class="rot on" data-rot="move">
       <div class="info-lbl" style="margin-top:14px">CHAT’S SUGGESTED MOVE <small>Type ! and a move in chat, e.g. !Nf3</small></div>
       <div class="info-move"><b data-move>—</b><span data-mover></span></div>
       <div class="info-recent" data-recent></div>
+      </div>
+      <div class="rot" data-rot="guess">
+        <div class="info-lbl" style="margin-top:14px">GUESS THE MOVE <small>Type !guess and a move, e.g. !guess Nf3</small></div>
+        <div data-board-lb></div>
+        <div class="lb-foot" data-lb-foot></div>
+      </div>
+      </div>
     </div>`;
     h += chat(rx + iw + 10, by, rw - iw - 10, bh);
   } else {
@@ -437,14 +528,15 @@ function drawEditor() {
     <div class="row"><label>Opponent</label><input data-f="opp.${p}" value="${esc(state.opp[p])}" placeholder="Opponent name">
       <span style="font-weight:700">${first(p)} has</span>
       <button data-a="colour" data-p="${p}" data-v="w" class="${state.colour[p] === "w" ? "on" : ""}">White</button><button data-a="colour" data-p="${p}" data-v="b" class="${state.colour[p] === "b" ? "on" : ""}">Black</button></div>
-    <div class="row"><label>Clocks</label><span>White</span><input class="time" data-t="${p}.w" value="${clockText(left(p, "w"))}"><span>Black</span><input class="time" data-t="${p}.b" value="${clockText(left(p, "b"))}">
-      <button data-a="press" data-p="${p}" data-v="w">Start White</button><button data-a="press" data-p="${p}" data-v="b">Start Black</button><button data-a="pause" data-p="${p}">Pause</button><button data-a="reset" data-p="${p}">Reset</button></div>
+    ${LAYOUT === "duo" ? "" : `    <div class="row"><label>Clocks</label><span>White</span><input class="time" data-t="${p}.w" value="${clockText(left(p, "w"))}"><span>Black</span><input class="time" data-t="${p}.b" value="${clockText(left(p, "b"))}">
+      <button data-a="press" data-p="${p}" data-v="w">Start White</button><button data-a="press" data-p="${p}" data-v="b">Start Black</button><button data-a="pause" data-p="${p}">Pause</button><button data-a="reset" data-p="${p}">Reset</button></div>`}
     <div class="row"><label>Score</label><span class="val">${fmt(points(state.results[p]))} / 10 &nbsp;${state.results[p]}</span>
       <button data-a="add" data-p="${p}" data-v="W">Win</button><button data-a="add" data-p="${p}" data-v="D">Draw</button><button data-a="add" data-p="${p}" data-v="L">Loss</button><button data-a="undo" data-p="${p}">Undo</button></div>
-    <div class="row"><label>Lichess round</label><input data-f="feed.${p}" value="${esc(state.feed[p])}" placeholder="paste the Lichess broadcast round link for live opponent, colour and clocks"></div>
-    <div class="row"><label></label><span data-status="${p}" style="color:var(--dim);font-size:16px">${feedStatus[p] || "Not linked: clocks are manual"}</span></div>`;
+${LAYOUT === "duo" ? "" : `    <div class="row"><label>Lichess round</label><input data-f="feed.${p}" value="${esc(state.feed[p])}" placeholder="paste the Lichess broadcast round link for live opponent, colour and clocks"></div>
+    <div class="row"><label></label><span data-status="${p}" style="color:var(--dim);font-size:16px">${feedStatus[p] || "Not linked: clocks are manual"}</span></div>`}`;
   edit.innerHTML = `<h2>Today’s details</h2>
     <div class="row"><label>Round</label><span class="val">${state.round} of 10</span><button data-a="round" data-v="-1">−</button><button data-a="round" data-v="1">+</button>
+      ${LAYOUT === "duo" ? `<button data-a="resetlb">Reset guess leaderboard</button>` : ""}
       <button data-a="newday" style="margin-left:24px">New round (clears opponents and clocks)</button>
       ${LAYOUT !== "two" ? `<span style="margin-left:auto;font-weight:700">Board shown</span>${PEOPLE.map(p => `<button data-a="focus" data-v="${p}" class="${state.focus === p ? "on" : ""}">${first(p)}</button>`).join("")}` : ""}</div>
     ${field("Commentator", "commentator", state.commentator, "Commentator name")}
@@ -474,6 +566,7 @@ edit.onclick = e => {
   const { a, p, v } = b.dataset;
   if (a === "close") return edit.classList.remove("open");
   if (a === "round") state.round = Math.min(10, Math.max(1, state.round + +v));
+  if (a === "resetlb") { guess = { stats: {}, pending: {}, ply: guess.ply }; saveG(); renderGuess(); }
   if (a === "newday") { state.round = Math.min(10, state.round + 1); state.opp = { matt: "", kostya: "" }; state.clock = { matt: newClock(), kostya: newClock() }; }
   if (a === "add" && state.results[p].length < 10) state.results[p] += v;
   if (a === "undo") state.results[p] = state.results[p].slice(0, -1);
@@ -503,7 +596,13 @@ function fit() {
 addEventListener("resize", fit);
 if (q.has("still")) document.body.classList.add("still");
 load(); build(); fit(); render(); setInterval(tick, 200);
-if (LAYOUT === "duo") connectChat();
+pullToday(); setInterval(pullToday, 20000);
+if (LAYOUT === "duo") { connectChat(); renderGuess(); setInterval(rotate, 12000); }
+if (MOCK && LAYOUT === "duo") {
+  guess.stats = { chessfan_jo: { c: 7, g: 15 }, pawnstorm99: { c: 5, g: 22 }, kingside_kev: { c: 4, g: 9 } };
+  guess.pending = { a: { game: "matt" }, b: { game: "matt" }, c: { game: "matt" } }; renderGuess();
+  if (q.has("guess")) rotate();
+}
 if (MOCK && LAYOUT === "duo") { suggest("e4", "pawnstorm99"); suggest("d4", "kingside_kev"); suggest("Nf3", "chessfan_jo"); }
 if (!MOCK) { pollAll(); setInterval(pollAll, 4000); }
 if (q.has("edit")) { drawEditor(); edit.classList.add("open"); }
