@@ -352,7 +352,7 @@ function renderGuess() {
   const most = [...rows].sort((a, b) => b[1].g - a[1].g)[0];
   const waiting = Object.keys(guess.pending).length;
   document.querySelector("[data-lb-foot]").innerHTML =
-    [guess.last && guess.last.game === state.focus ? `Last move: <b>${esc(guess.last.move)}</b>` : "", most ? `Most guesses: <b>${esc(most[0])}</b> (${most[1].g})` : "", waiting ? `${waiting} waiting` : ""].filter(Boolean).join(" · ");
+    [most ? `Most guesses: <b>${esc(most[0])}</b> (${most[1].g})` : "", waiting ? `${waiting} waiting` : ""].filter(Boolean).join(" · ");
 }
 let rotOn = "move";
 function rotate() {
@@ -372,9 +372,11 @@ function connectChat() {
     if (line.startsWith("PING")) return ws.send("PONG :tmi.twitch.tv");
     const m = line.match(/^(?:@(\S+) )?:([^!\s]+)!\S* PRIVMSG #\S+ :(.*)$/); if (!m) return;
     const name = ((m[1] || "").match(/(?:^|;)display-name=([^;]*)/) || [])[1] || m[2];
-    const g = m[3].trim().match(/^!guess(?:\s*(m|matt|k|kostya)(?=\s))?\s+(\S+)/i);
+    // Must say which game: !guessM (Matt) or !guessK (Kostya). The overlay can't know which board a
+    // commentator is showing, so a plain "!guess Nf3" is ignored.
+    const g = m[3].trim().match(/^!guess\s*(m|matt|k|kostya)\s+(\S+)/i);
     if (g) {
-      const game = !g[1] ? state.focus : g[1][0].toLowerCase() === "m" ? "matt" : "kostya";
+      const game = g[1][0].toLowerCase() === "m" ? "matt" : "kostya";
       const mv = readMove("!" + g[2]); if (mv) placeGuess(name, mv, game); return;
     }
     return;   // only !guess counts
