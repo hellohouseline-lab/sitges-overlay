@@ -71,11 +71,17 @@ header .fam{position:absolute;right:34px;top:14px;height:66px}
 .games .g1{font-size:32px}.games .g2{font-size:22px;margin-top:2px}.games .g3{font-size:19px;margin-top:5px}
 .games .pts{font-size:40px}.games .pts small{font-size:20px}
 .games.compact .g1{font-size:27px}.games.compact .g2{font-size:19px}.games.compact .g3{font-size:16px;margin-top:3px}.games.compact .pts{font-size:34px}
-.strip{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;padding:8px 18px}
+.strip{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 18px;align-items:center;padding:8px 18px}
 .strip .info-lbl{margin:0 0 4px;font-size:20px}.strip .cmds{font-size:23px;margin:0}
 .strip .info-move{flex-direction:column;align-items:flex-start;gap:0}
 .strip .info-move b{font-size:54px}.strip .info-move b.empty{font-size:22px;padding:0}
 .strip .info-move span{font-size:17px;max-width:100%}
+.strip .top{grid-column:1/-1;min-width:0;display:flex;align-items:center;gap:14px;border-top:2px solid #2b2f47;padding-top:6px}
+.strip .top .info-lbl{margin:0;white-space:nowrap}
+.strip .top>div[data-top]{flex:1;min-width:0;display:flex;align-items:center;gap:10px}
+.strip .top .lb{font-size:24px;margin:0;gap:8px;flex:1;min-width:0}.strip .top .lb svg{width:22px;height:30px}
+.strip .top>div>b{color:var(--yellow);font-size:26px;font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+.strip .top>div>b small{font-size:1em;color:var(--dim);margin:0 2px}.strip .top .lb-empty{font-size:18px;margin:4px 0}
 .wide{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:34px}
 .wide .info-move b{font-size:60px}
 .wide .lb{font-size:27px;margin:4px 0}
@@ -371,9 +377,13 @@ function medal(i) {
   </svg>`;
 }
 function renderGuess() {
-  const box = document.querySelector("[data-board-lb]"); if (!box) return;
   const rows = Object.entries(guess.stats);
   const top = [...rows].sort((a, b) => b[1].c - a[1].c || a[1].g - b[1].g).slice(0, 3);
+  const best = document.querySelector("[data-top]");
+  if (best) best.innerHTML = top.length
+    ? `<div class="lb">${medal(0)}<span>${esc(top[0][0])}</span></div><b>${top[0][1].c}<small>/</small>${top[0][1].g}</b>`
+    : `<div class="lb-empty">Be the first!</div>`;
+  const box = document.querySelector("[data-board-lb]"); if (!box) return;
   box.innerHTML = top.length
     ? top.map(([n, s], i) => `<div class="lb">${medal(i)}<span>${esc(n)}</span><b>${s.c}<small>/</small>${s.g}</b></div>`).join("")
     : `<div class="lb-empty">No guesses yet. Be the first!</div>`;
@@ -478,12 +488,13 @@ function build() {
     // with just a slim "latest guess" strip under them
     // the title sits top-left in this layout, so the middle column runs right up to the top
     document.body.classList.add("split");
-    const mw = 520, mx = (1920 - mw) / 2, ch = 293, top = 16;
+    const mw = 520, mx = (1920 - mw) / 2, ch = 282, top = 16;
     ["commentator", "matt", "kostya"].forEach((c, i) => h += cam(c, mx, top + i * (ch + 10), mw, ch, .2 + i * .1));
     const sy = top + 3 * (ch + 10);
     h += `<div class="card info strip" style="${box(mx, sy, mw, 1056 - sy)};animation-delay:.7s">
       <div><div class="info-lbl">LATEST GUESS</div><div class="cmds"><div><b class="cmd">!guessM</b> for Matt</div><div><b class="cmd">!guessK</b> for Kostya</div></div></div>
-      <div class="info-move"><b data-move class="empty">Waiting…</b><span data-mover></span></div></div>`;
+      <div class="info-move"><b data-move class="empty">Waiting…</b><span data-mover></span></div>
+      <div class="top"><div class="info-lbl">BEST GUESSER</div><div data-top></div></div></div>`;
   } else if (COMM) {
     // a tall blank space for a chess.com screen capture (names, clocks, eval bar and board),
     // two commentators on top, both players under them, an info card and chat below
