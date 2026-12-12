@@ -454,12 +454,12 @@ function build() {
       ${PEOPLE.map(p => `<div class="info-game"><i class="side" data-side="${p}"></i><div class="g"><div class="g1"><span data-short="${p}"></span><small data-rating="${p}"></small></div><div class="g2">vs <span data-opp="${p}"></span><small data-opprating="${p}"></small></div></div><b class="pts" data-pts="${p}"></b></div>`).join("")}
       <div class="rotwrap">
       <div class="rot on" data-rot="move">
-      <div class="info-lbl" style="margin-top:14px">CHAT’S LATEST GUESS <small>!guess M Nf3 for Matt · !guess K Nf3 for Kostya</small></div>
+      <div class="info-lbl" style="margin-top:14px">CHAT’S LATEST GUESS <small>!guessM Nf3 for Matt · !guessK Nf3 for Kostya</small></div>
       <div class="info-move"><b data-move class="empty">Waiting for chat…</b><span data-mover></span></div>
       <div class="info-recent" data-recent></div>
       </div>
       <div class="rot" data-rot="guess">
-        <div class="info-lbl" style="margin-top:14px">GUESS THE MOVE <small>!guess M Nf3 for Matt · !guess K Nf3 for Kostya</small></div>
+        <div class="info-lbl" style="margin-top:14px">GUESS THE MOVE <small>!guessM Nf3 for Matt · !guessK Nf3 for Kostya</small></div>
         <div data-board-lb></div>
         <div class="lb-foot" data-lb-foot></div>
       </div>
