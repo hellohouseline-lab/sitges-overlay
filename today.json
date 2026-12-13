@@ -1,5 +1,5 @@
 {
-  "round": 1,
+  "round": 2,
   "focus": "matt",
   "commentator": "Joe Bruin",
   "commentator2": "Vedant Panesar",
@@ -12,24 +12,24 @@
     "kostya": "2323"
   },
   "opp": {
-    "matt": "Palash Rajpura",
-    "kostya": "Kaushal Khandhar"
+    "matt": "Jan Vanacek",
+    "kostya": "CM Kenneth Thomas"
   },
   "oppRating": {
-    "matt": "1566",
-    "kostya": "1973"
+    "matt": "1583",
+    "kostya": "1904"
   },
   "colour": {
-    "matt": "w",
-    "kostya": "w"
+    "matt": "b",
+    "kostya": "b"
   },
   "results": {
     "matt": "L",
     "kostya": "D"
   },
   "feed": {
-    "matt": "https://lichess.org/broadcast/sunway-sitges-2026-group-b/round-1/BkPNI0Qv",
-    "kostya": "https://lichess.org/broadcast/sunway-sitges-2026-group-a/round-1/YqhXwNP4"
+    "matt": "https://lichess.org/broadcast/sunway-sitges-2026-group-b/round-2/pxOQA9xj",
+    "kostya": "https://lichess.org/broadcast/sunway-sitges-2026-group-a/round-2/CojfDE6x"
   },
   "twitch": "houseline, chessdojo, joebruin"
 }

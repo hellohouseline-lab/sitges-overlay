@@ -286,10 +286,10 @@ async function pollFeed(p) {
       sans = sans.slice(0, n);
       const t = document.querySelector("[data-replay]");
       if (t) t.innerHTML = `<b>TEST GAME</b> ${esc(tag("White"))} vs ${esc(tag("Black"))}<br>Last move: <b>${Math.ceil(n / 2)}${n % 2 ? "." : "…"} ${esc(sans[n - 1] || "")}</b> · next move in ${Math.ceil((REPLAY_STEP - (Date.now() - T0) % REPLAY_STEP) / 1000)}s · type <b>!guessM</b> and a move in chat`;
-      onMoves(p, sans);
+      onMoves(p, sans, mine, id + "|" + tag("White") + "|" + tag("Black"));
       return;
     }
-    onMoves(p, sans);
+    onMoves(p, sans, mine, id + "|" + tag("White") + "|" + tag("Black"));
     const result = tag("Result"), ply = clks.length;
     const sig = [id, ply, clks.at(-1), result, opp, mine].join("|");
     feedStatus[p] = `Live: move ${Math.ceil(ply / 2) || 0}${result && result !== "*" ? " · finished " + result : ""}`;
@@ -328,9 +328,10 @@ function readMove(text) {
   const m = t.match(SAN); return m && m[1];
 }
 /* ---------- guess the move ----------
-   Viewers type "!guess Nf3". Each person has one guess at a time (a new one replaces it).
-   When the next move of the game on screen arrives from the Lichess broadcast, every waiting
-   guess is scored: +1 guessed for everyone, +1 correct if it matched. Kept in this OBS. */
+   Viewers type "!guessM Nf3" (Matt's game) or "!guessK Nf3" (Kostya's). One waiting guess per person per game.
+   Guesses are for OUR player's next move: when Matt (or Kostya) next moves in the Lichess broadcast,
+   every waiting guess for that game is scored (+1 guessed, +1 correct if it matched). The opponent's
+   moves don't score anything. Kept in this OBS. */
 const GKEY = "sitges2026-guess" + (REPLAY ? "-test" : "");
 let guess = { stats: {}, pending: {}, ply: {} };
 try { const g = JSON.parse(localStorage.getItem(GKEY)); if (g && !MOCK) guess = { ...guess, ...g }; } catch {}
@@ -345,19 +346,26 @@ function placeGuess(who, move, game = state.focus) {
   suggest(move, who, game);
   saveG(); renderGuess();
 }
-function onMoves(p, sans) {
-  const prev = guess.ply[p];
-  guess.ply[p] = sans.length;
-  if (prev !== undefined && sans.length > prev) {
-    const played = normSan(sans[prev]);
-    for (const [key, g] of Object.entries(guess.pending)) {
-      if (g.game !== p) continue;
-      const who = g.who || key.split("|")[0];
-      const st = guess.stats[who] || (guess.stats[who] = { c: 0, g: 0 });
-      st.g++; if (normSan(g.move) === played) st.c++;
-      delete guess.pending[key];
+// game = which Lichess game this is (round + players). A new round is a new game, so the move count
+// starts again from that game instead of comparing with yesterday's (which blocked all scoring).
+function onMoves(p, sans, mine, game) {
+  const was = guess.ply[p], n = sans.length;
+  const prev = was && typeof was === "object" && was.game === game ? was.n : undefined;
+  guess.ply[p] = { game, n };
+  if (prev !== undefined && n > prev) {
+    // the first new move made by our player (skip the opponent's moves)
+    let i = prev; while (i < n && (i % 2 === 0 ? "w" : "b") !== mine) i++;
+    if (i < n) {
+      const played = normSan(sans[i]);
+      for (const [key, g] of Object.entries(guess.pending)) {
+        if (g.game !== p) continue;
+        const who = g.who || key.split("|")[0];
+        const st = guess.stats[who] || (guess.stats[who] = { c: 0, g: 0 });
+        st.g++; if (normSan(g.move) === played) st.c++;
+        delete guess.pending[key];
+      }
+      guess.last = { game: p, move: sans[i] };
     }
-    guess.last = { game: p, move: sans[prev] };
   }
   saveG(); renderGuess();
 }
@@ -379,15 +387,18 @@ function medal(i) {
 }
 function renderGuess() {
   const rows = Object.entries(guess.stats);
-  const top = [...rows].sort((a, b) => b[1].c - a[1].c || a[1].g - b[1].g).slice(0, 3);
+  // most correct first; a tie goes to the better hit rate, then to whoever guessed more.
+  // Nobody gets a medal for 0 correct.
+  const top = rows.filter(r => r[1].c > 0)
+    .sort((a, b) => b[1].c - a[1].c || b[1].c / b[1].g - a[1].c / a[1].g || b[1].g - a[1].g).slice(0, 3);
   const best = document.querySelector("[data-top]");
   if (best) best.innerHTML = top.length
     ? `<div class="lb">${medal(0)}<span>${esc(top[0][0])}</span></div><b>${top[0][1].c}<small>/</small>${top[0][1].g}</b>`
-    : `<div class="lb-empty">Be the first!</div>`;
+    : `<div class="lb-empty">${rows.length ? "No correct guesses yet" : "Be the first!"}</div>`;
   const box = document.querySelector("[data-board-lb]"); if (!box) return;
   box.innerHTML = top.length
     ? top.map(([n, s], i) => `<div class="lb">${medal(i)}<span>${esc(n)}</span><b>${s.c}<small>/</small>${s.g}</b></div>`).join("")
-    : `<div class="lb-empty">No guesses yet. Be the first!</div>`;
+    : `<div class="lb-empty">${rows.length ? "No correct guesses yet. Keep guessing!" : "No guesses yet. Be the first!"}</div>`;
   const most = [...rows].sort((a, b) => b[1].g - a[1].g)[0];
   const waiting = Object.keys(guess.pending).length;
   const foot = document.querySelector("[data-lb-foot]"); if (foot) foot.innerHTML =
@@ -452,7 +463,8 @@ function cam(who, x, y, w, h, d) {
   if (MOCK) inside = who.startsWith("commentator")
     ? `<div class="hint">COMMENTATOR CAM</div>`
     : `<img class="ph" src="${PHOTOS[who]}" style="object-position:50% ${who === "matt" ? 20 : 15}%">`;
-  return `<div class="frame" data-cam="${who}" style="${box(x,y,w,h)};animation-delay:${d}s">${inside}<div class="nametag" data-tag="${who}"></div><div class="ring"></div></div>`;
+  // commentary overlays: no name tag on Matt's and Kostya's cams, only on the commentators
+  return `<div class="frame" data-cam="${who}" style="${box(x,y,w,h)};animation-delay:${d}s">${inside}${COMM && !who.startsWith("commentator") ? "" : `<div class="nametag" data-tag="${who}"></div>`}<div class="ring"></div></div>`;
 }
 // A board space is a little wider than it is tall, to fit chess.com's evaluation bar beside the board.
 const EVAL = 1.05;
