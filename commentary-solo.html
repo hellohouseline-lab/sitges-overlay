@@ -626,7 +626,7 @@ function render() {
   });
   document.querySelectorAll("[data-score]").forEach(el => {
     const p = el.dataset.score, r = state.results[p], sc = el.querySelector(".score");
-    sc.innerHTML = `${fmt(points(r))}<small>/10</small>`;
+    sc.innerHTML = `${fmt(points(r))}<small>/${r.length}</small>`;
     if (last[p] !== undefined && last[p] !== r) { sc.classList.remove("bump"); void sc.offsetWidth; sc.classList.add("bump"); }
     last[p] = r;
     el.querySelector(".pips").innerHTML = Array.from({ length: 10 }, (_, i) => {
@@ -637,7 +637,7 @@ function render() {
   document.querySelectorAll("[data-round]").forEach(e => e.textContent = state.round);
   const short = p => state.names[p];
   document.querySelectorAll("[data-short]").forEach(e => e.textContent = short(e.dataset.short));
-  document.querySelectorAll("[data-pts]").forEach(e => e.innerHTML = `${fmt(points(state.results[e.dataset.pts]))}<small>/10</small>`);
+  document.querySelectorAll("[data-pts]").forEach(e => e.innerHTML = `${fmt(points(state.results[e.dataset.pts]))}<small>/${state.results[e.dataset.pts].length}</small>`);
   document.querySelectorAll("[data-rating]").forEach(e => e.textContent = state.rating[e.dataset.rating] || "");
   document.querySelectorAll("[data-opprating]").forEach(e => e.textContent = state.oppRating[e.dataset.opprating] || "");
   document.querySelectorAll("[data-opp]").forEach(e => e.textContent = state.opp[e.dataset.opp] || "TBC");
