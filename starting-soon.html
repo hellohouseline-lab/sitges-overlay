@@ -53,20 +53,17 @@ function games() {
     <div>vs ${esc(T.opp[p])} <small>${esc(T.oppRating[p])}</small></div>
     <div><span class="sq" style="background:${T.colour[p] === "w" ? "#fff" : "#000"}"></span><em>Playing ${T.colour[p] === "w" ? "White" : "Black"}</em> · Group ${p === "matt" ? "B" : "A"}</div></div>` : "").join("");
 }
-// Start time in Spain: rounds 1-9 at 16:30, round 10 at 09:30. Override with ?start=HH:MM
+// A 30 minute countdown that starts when the page loads (refresh the source to restart it). ?mins=15 changes the length.
+const END = Date.now() + (+q.get("mins") || 30) * 60000;
 function tick() {
-  const [sh, sm] = (q.get("start") || (T.round >= 10 ? "09:30" : "16:30")).split(":").map(Number);
-  const p = Object.fromEntries(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Madrid", hour: "numeric", minute: "numeric", second: "numeric", hour12: false })
-    .formatToParts(new Date()).map(x => [x.type, +x.value]));
-  const left = sh * 3600 + sm * 60 - (p.hour % 24 * 3600 + p.minute * 60 + p.second);
+  const left = Math.max(0, Math.round((END - Date.now()) / 1000));
   document.getElementById("rd").textContent = "ROUND " + T.round;
   const c = document.getElementById("count"), cap = document.getElementById("cap"), soon = document.getElementById("soon");
   if (left > 0) {
-    const h = Math.floor(left / 3600), m = Math.floor(left % 3600 / 60), s = left % 60;
-    c.textContent = (h ? h + ":" : "") + String(m).padStart(h ? 2 : 1, "0") + ":" + String(s).padStart(2, "0");
-    cap.textContent = `ROUND STARTS AT ${String(sh).padStart(2, "0")}:${String(sm).padStart(2, "0")} CET`;
+    c.textContent = String(Math.floor(left / 60)).padStart(2, "0") + ":" + String(left % 60).padStart(2, "0");
+    cap.textContent = "";
     soon.textContent = "STARTING SOON";
-  } else { c.textContent = ""; cap.textContent = ""; soon.textContent = "ROUND UNDER WAY · WE’RE LIVE SOON"; }
+  } else { c.textContent = ""; cap.textContent = ""; soon.textContent = "WE’RE LIVE ANY MOMENT"; }
 }
 async function pull() {
   try { const r = await fetch("https://hellohouseline-lab.github.io/sitges-overlay/today.json", { cache: "no-store" }); if (r.ok) T = { ...T, ...await r.json() }; } catch {}
