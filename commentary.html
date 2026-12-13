@@ -61,7 +61,7 @@ header .fam{position:absolute;right:34px;top:14px;height:66px}
 .info-game .g1{font-weight:900;font-size:25px}
 .info-game .g2{font-weight:700;font-size:19px;color:#c7cbdd;overflow:hidden;text-overflow:ellipsis}
 .info-game .g small{font-weight:700;font-size:.78em;color:var(--dim);margin-left:7px}
-.info-game .pts{color:var(--yellow);font-size:30px;font-weight:900}
+.info-game .pts{color:var(--yellow);font-size:30px;font-weight:500}
 .info-game .pts small{font-size:16px;color:var(--dim)}
 .info-game{margin:14px 0}
 .games{display:flex;flex-direction:column}
@@ -191,7 +191,7 @@ const START = 90 * 60e3, INC = 30e3, BONUS = 30 * 60e3;   // 90 min / 40 moves +
 const newClock = () => ({ w: START, b: START, mw: 0, mb: 0, run: "", at: 0 });
 let state = {
   round: 1, focus: "matt", commentator: "", commentator2: "",
-  names: { matt: "Matt Perchard", kostya: "IM Kostya Kavutskiy" },
+  names: { matt: "Houseline", kostya: "IM Kostya" },
   rating: { matt: "1795", kostya: "2323" },
   oppRating: { matt: "", kostya: "" },
   results: { matt: "", kostya: "" },
@@ -257,7 +257,7 @@ function tick() {
 const feedStatus = { matt: "", kostya: "" };
 const seen = {};
 const roundId = url => (String(url).match(/([A-Za-z0-9]{8})\/?(?:[#?].*)?$/) || [])[1];
-const surname = p => state.names[p].trim().split(/\s+/).pop().toLowerCase();
+const surname = p => p === "matt" ? "perchard" : "kavutskiy";   // used to find the game on Lichess, whatever name is displayed
 const hms = t => t.split(":").reduce((a, n) => a * 60 + +n, 0) * 1000;
 // Test mode: ?replay=UllSBn76&as=Moussard replays that player's game from a Lichess round,
 // one move every REPLAY_STEP ms, on the board shown, so you can try !guess from your own chat.
@@ -635,7 +635,7 @@ function render() {
     }).join("");
   });
   document.querySelectorAll("[data-round]").forEach(e => e.textContent = state.round);
-  const short = p => state.names[p].replace(/^(GM|IM|FM|CM|WGM|WIM|WFM) /, "").split(" ")[0];
+  const short = p => state.names[p];
   document.querySelectorAll("[data-short]").forEach(e => e.textContent = short(e.dataset.short));
   document.querySelectorAll("[data-pts]").forEach(e => e.innerHTML = `${fmt(points(state.results[e.dataset.pts]))}<small>/10</small>`);
   document.querySelectorAll("[data-rating]").forEach(e => e.textContent = state.rating[e.dataset.rating] || "");
