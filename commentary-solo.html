@@ -298,8 +298,10 @@ async function pollFeed(p) {
     const games = (await res.text()).split(/\n\s*\n(?=\[Event )/);
     const name = REPLAY_AS || surname(p);
     const gid = !REPLAY && !test && gameId(state.feed[p]);   // a game link picks that exact game
-    const game = (gid && games.find(g => g.includes("/" + gid + '"'))) ||
+    let game = (gid && games.find(g => g.includes("/" + gid + '"'))) ||
       games.find(g => [...g.matchAll(/\[(White|Black) "([^"]*)"\]/g)].some(m => m[2].toLowerCase().includes(name)));
+    // test links (?fm= / ?fk=) on someone else's tournament: show a game still being played instead
+    if (test && !game) game = games.find(g => /\[Result "\*"\]/.test(g) && /\b\d+\.\s/.test(g.replace(/^\[.*$/gm, "")));
     if (!game) { feedStatus[p] = `No game with “${name}” in that round yet`; if (LIVE) liveMsg(p, "Waiting for the game on Lichess"); return; }
     if (LIVE) liveFrom(p, game);
     const tag = k => (game.match(new RegExp(`\\[${k} "([^"]*)"\\]`)) || [])[1] || "";
