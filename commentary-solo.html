@@ -286,6 +286,7 @@ const hms = t => t.split(":").reduce((a, n) => a * 60 + +n, 0) * 1000;
 // Test mode: ?replay=UllSBn76&as=Moussard replays that player's game from a Lichess round,
 // one move every REPLAY_STEP ms, on the board shown, so you can try !guess from your own chat.
 const REPLAY = q.get("replay"), REPLAY_AS = (q.get("as") || "").toLowerCase(), REPLAY_STEP = 20000, T0 = Date.now();
+let lichessWait = 0;   // Lichess's rule: after a 429 (too many requests), wait a full minute
 async function pollFeed(p) {
   if (REPLAY && p !== state.focus) return;
   const test = q.get(p === "matt" ? "fm" : "fk");   // ?fm=<round id>&fk=<round id> tries the live layout on another round
@@ -293,7 +294,9 @@ async function pollFeed(p) {
   if (!REPLAY && !test && !state.feed[p]) { feedStatus[p] = ""; if (LIVE) liveMsg(p, "No Lichess link for this game yet"); return; }
   if (!id) { feedStatus[p] = "That doesn't look like a Lichess broadcast link"; return; }
   try {
+    if (Date.now() < lichessWait) return;   // Lichess asked us to slow down: wait out the minute
     const res = await fetch(`https://lichess.org/api/broadcast/round/${id}.pgn`, { cache: "no-store" });
+    if (res.status === 429) { lichessWait = Date.now() + 61000; throw new Error("busy, trying again in a minute"); }
     if (!res.ok) throw new Error("Lichess said " + res.status);
     const games = (await res.text()).split(/\n\s*\n(?=\[Event )/);
     const name = REPLAY_AS || surname(p);
@@ -352,7 +355,9 @@ async function cloudEval(fen) {
   if (cloud.has(fen)) return cloud.get(fen);
   cloud.set(fen, undefined);
   try {
+    if (Date.now() < lichessWait) { cloud.delete(fen); return; }
     const r = await fetch("https://lichess.org/api/cloud-eval?fen=" + encodeURIComponent(fen));
+    if (r.status === 429) { lichessWait = Date.now() + 61000; cloud.delete(fen); return; }
     if (r.ok) { const pv = ((await r.json()).pvs || [])[0]; if (pv) cloud.set(fen, pv.mate !== undefined ? { mate: pv.mate } : { cp: pv.cp }); }
   } catch {}
   return cloud.get(fen);
