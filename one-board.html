@@ -162,6 +162,9 @@ header .fam{position:absolute;right:34px;top:14px;height:66px}
 @keyframes pop{from{transform:scale(.93);opacity:0}}
 @keyframes bump{35%{transform:scale(1.4);color:#fff}}
 /* live layout: board and eval bar drawn from the Lichess broadcast */
+body.live .bar{gap:10px;padding-left:12px}
+body.live .bar .who{font-size:23px}
+body.live .bar .clock{width:150px;font-size:30px}
 .lv{position:absolute;inset:0;display:flex;gap:4px;background:#0a0b12}
 .lv-ev{position:relative;width:30px;flex:none;background:#05060a;border-radius:14px 0 0 14px;overflow:hidden}
 .lv-ev .fill{position:absolute;left:0;right:0;bottom:0;background:#f2f2f5;transition:height .8s ease}
@@ -537,7 +540,7 @@ function cam(who, x, y, w, h, d) {
     ? `<div class="hint">COMMENTATOR CAM</div>`
     : `<img class="ph" src="${PHOTOS[who]}" style="object-position:50% ${who === "matt" ? 20 : 15}%">`;
   // commentary overlays: no name tag on Matt's and Kostya's cams, only on the commentators
-  return `<div class="frame" data-cam="${who}" style="${box(x,y,w,h)};animation-delay:${d}s">${inside}${COMM && !who.startsWith("commentator") ? "" : `<div class="nametag" data-tag="${who}"></div>`}<div class="ring"></div></div>`;
+  return `<div class="frame" data-cam="${who}" style="${box(x,y,w,h)};animation-delay:${d}s">${inside}${(COMM || LIVE) && !who.startsWith("commentator") ? "" : `<div class="nametag" data-tag="${who}"></div>`}<div class="ring"></div></div>`;
 }
 // A board space is a little wider than it is tall, to fit chess.com's evaluation bar beside the board.
 const EVAL = 1.05;
@@ -623,13 +626,16 @@ function build() {
     </div>`;
     }
   } else if (LIVE) {
-    // both boards drawn live from Lichess, Matt's and Kostya's cams stacked between them, chat underneath
-    const s = 676, w = Math.round(s * EVAL), mx = 28 + w + 12, mw = 420, ch = 330;
-    h += gameColumn("matt", 28, 168, s, 64, .15);
-    h += gameColumn("kostya", mx + mw + 12, 168, s, 64, .3);
-    h += playerCam("matt", mx, 100, mw, ch, .2);
-    h += playerCam("kostya", mx, 100 + ch + 10, mw, ch, .3);
-    h += chat(mx, 100 + 2 * (ch + 10), mw, 1056 - 100 - 2 * (ch + 10));
+    document.body.classList.add("live");
+    // Matt's and Kostya's cams (clean, no labels) stacked in the middle as big as they fit at 16:9,
+    // a smaller live board each side (Matt left, Kostya right), drawn from Lichess
+    const ch = (956 - 10) / 2, cw = Math.round(ch * 16 / 9), mx = Math.round((1920 - cw) / 2);
+    const w = mx - 28 - 12, s = Math.floor(w / EVAL), barH = 64;
+    const gy = 100 + Math.round((956 - (s + 2 * barH + 16)) / 2);   // boards centred in the space under the title
+    h += gameColumn("matt", 28, gy, s, barH, .15);
+    h += gameColumn("kostya", mx + cw + 12, gy, s, barH, .3);
+    h += cam("matt", mx, 100, cw, ch, .2);
+    h += cam("kostya", mx, 100 + ch + 10, cw, ch, .3);
   } else {
     // a big board each side; three cameras and a small chat stacked between them
     const s = 676, w = Math.round(s * EVAL), mx = 28 + w + 12, mw = 420, ch = 236;
