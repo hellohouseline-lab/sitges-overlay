@@ -304,43 +304,26 @@ const hms = t => t.split(":").reduce((a, n) => a * 60 + +n, 0) * 1000;
 // one move every REPLAY_STEP ms, on the board shown, so you can try !guess from your own chat.
 const REPLAY = q.get("replay"), REPLAY_AS = (q.get("as") || "").toLowerCase(), REPLAY_STEP = 20000, T0 = Date.now();
 let lichessWait = 0;   // Lichess's rule: after a 429 (too many requests), wait a full minute
-/* One open connection per Lichess round. Lichess sends every game once, then the whole game again each time
-   a move is played in it. Polling the round every few seconds instead gets an overlay blocked (429) by Lichess. */
-const streams = {}, streamNote = {};
+/* Each Lichess round is fetched one request at a time (Lichess's rule), at most every 10 seconds per round,
+   and every overlay part reads that copy. On a 429 (too many requests) everything waits a full minute.
+   (Lichess's streaming link only allows 2 connections per internet connection, too few once several
+   overlays are open, so we don't use it.) */
+const rounds = {}, streamNote = {};
+let fetching = false;
 function roundStream(id) {
-  if (!streams[id]) { streams[id] = { games: new Map(), got: false }; openStream(id); }
-  return streams[id].got ? [...streams[id].games.values()] : null;
+  const r = rounds[id] || (rounds[id] = { games: null, at: 0 });
+  if (!fetching && Date.now() - r.at > 10000 && Date.now() >= lichessWait) refreshRound(id, r);
+  return r.games;
 }
-async function openStream(id) {
-  const st = streams[id];
-  let wait = 5000;
+async function refreshRound(id, r) {
+  fetching = true; r.at = Date.now();
   try {
-    const res = await fetch(`https://lichess.org/api/stream/broadcast/round/${id}.pgn`, { cache: "no-store" });
-    if (res.status === 429) { wait = 61000; streamNote[id] = "Lichess is busy, trying again in a minute"; }
-    else if (!res.ok) { wait = 30000; streamNote[id] = "Lichess said " + res.status; }
-    else {
-      streamNote[id] = "";
-      const reader = res.body.getReader(), dec = new TextDecoder();
-      let buf = "";
-      for (;;) {
-        const { value, done } = await reader.read();
-        if (done) break;
-        buf += dec.decode(value, { stream: true });
-        // a whole game: tags, a blank line, then moves ending in the result
-        let m;
-        while ((m = buf.match(/^\s*(\[Event [\s\S]*?\n\s*\n[\s\S]*?(?:1-0|0-1|1\/2-1\/2|\*)[ \t]*\r?\n)/))) {
-          const g = m[1], key = (g.match(/\[(?:GameURL|Site) "([^"]*)"\]/) || [])[1] || (g.match(/\[White "[^"]*"\]\s*\[Black "[^"]*"\]/) || [g.slice(0, 200)])[0];
-          st.games.set(key, g);
-          buf = buf.slice(m[0].length);
-        }
-        st.got = true;
-        pollAll();
-      }
-      st.got = true;
-      wait = 15000;   // the round closed the connection (e.g. all games finished): look again shortly
-    }
+    const res = await fetch(`https://lichess.org/api/broadcast/round/${id}.pgn`, { cache: "no-store" });
+    if (res.status === 429) { lichessWait = Date.now() + 61000; streamNote[id] = "Lichess is busy, trying again in a minute"; }
+    else if (!res.ok) streamNote[id] = "Lichess said " + res.status;
+    else { r.games = (await res.text()).split(/\n\s*\n(?=\[Event )/); streamNote[id] = ""; fetching = false; pollAll(); }
   } catch (e) { streamNote[id] = "Can't reach Lichess: " + e.message; }
-  setTimeout(() => openStream(id), wait);
+  fetching = false;
 }
 async function pollFeed(p) {
   if (REPLAY && p !== state.focus) return;
@@ -357,7 +340,7 @@ async function pollFeed(p) {
       if (!res.ok) throw new Error("Lichess said " + res.status);
       games = (await res.text()).split(/\n\s*\n(?=\[Event )/);
     } else {
-      games = roundStream(id);   // live: Lichess pushes each new move down one open connection
+      games = roundStream(id);   // live: the latest copy of the round (refreshed about every 10 s)
       if (!games) { feedStatus[p] = streamNote[id] || "Connecting to Lichess…"; return; }
     }
     const name = REPLAY_AS || surname(p);
