@@ -277,7 +277,10 @@ function tick() {
    The tournament's own delay is already in the feed, so the clocks match the delayed board. */
 const feedStatus = { matt: "", kostya: "" };
 const seen = {};
-const roundId = url => (String(url).match(/([A-Za-z0-9]{8})\/?(?:[#?].*)?$/) || [])[1];
+// Takes a round link (…/round-3/sTAEkFxY) or a single game's link (…/round-3/sTAEkFxY/z14JZ5h8).
+const linkIds = url => String(url).match(/\/([A-Za-z0-9]{8})(?:\/([A-Za-z0-9]{8}))?\/?(?:[#?].*)?$/) || [];
+const roundId = url => linkIds(url)[1];
+const gameId = url => linkIds(url)[2];
 const surname = p => p === "matt" ? "perchard" : "kavutskiy";   // used to find the game on Lichess, whatever name is displayed
 const hms = t => t.split(":").reduce((a, n) => a * 60 + +n, 0) * 1000;
 // Test mode: ?replay=UllSBn76&as=Moussard replays that player's game from a Lichess round,
@@ -294,7 +297,9 @@ async function pollFeed(p) {
     if (!res.ok) throw new Error("Lichess said " + res.status);
     const games = (await res.text()).split(/\n\s*\n(?=\[Event )/);
     const name = REPLAY_AS || surname(p);
-    const game = games.find(g => (/\[(White|Black) "([^"]*)"\]/g.exec(g) && [...g.matchAll(/\[(White|Black) "([^"]*)"\]/g)].some(m => m[2].toLowerCase().includes(name))));
+    const gid = !REPLAY && !test && gameId(state.feed[p]);   // a game link picks that exact game
+    const game = (gid && games.find(g => g.includes("/" + gid + '"'))) ||
+      games.find(g => [...g.matchAll(/\[(White|Black) "([^"]*)"\]/g)].some(m => m[2].toLowerCase().includes(name)));
     if (!game) { feedStatus[p] = `No game with “${name}” in that round yet`; if (LIVE) liveMsg(p, "Waiting for the game on Lichess"); return; }
     if (LIVE) liveFrom(p, game);
     const tag = k => (game.match(new RegExp(`\\[${k} "([^"]*)"\\]`)) || [])[1] || "";
