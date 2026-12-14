@@ -708,7 +708,7 @@ function build() {
   } else if (LIVE) {
     document.body.classList.add("live");
     // Matt's and Kostya's cams (clean, no labels) stacked in the middle as big as they fit at 16:9.
-    // Each side: a see-through space for the chess.com capture (Matt left, Kostya right), guess the move under it.
+    // Each side: plain background for the chess.com capture (Matt left, Kostya right, placed on top in OBS), guess the move under it.
     const ch = (956 - 10) / 2, cw = Math.round(ch * 16 / 9), mx = Math.round((1920 - cw) / 2);
     const sw = mx - 28 - 12, rx = mx + cw + 12;
     h += cam("matt", mx, 100, cw, ch, .2);
@@ -720,7 +720,7 @@ function build() {
     } else {
       const bh = 590, gy = 100 + bh + 10, gh = 1056 - gy;
       [["matt", 28], ["kostya", rx]].forEach(([p, x], i) => {
-        h += `<div class="frame" data-board="${p}" data-full style="${box(x, 100, sw, bh)};animation-delay:${.15 + i * .15}s"><div class="inner" style="position:absolute;inset:0"></div><div class="ring"></div></div>`;
+        // no frame here: just the background. The chess.com capture goes on top of this overlay in OBS.
         h += `<div class="card info gcard" style="${box(x, gy, sw, gh)};animation-delay:${.5 + i * .1}s">
           <div class="gc-head"><span>GUESS <b data-short="${p}"></b>’S MOVE</span><i>type <b>!guess${p === "matt" ? "M" : "K"}</b> and a move</i></div>
           <div class="gc-row"><b data-gmove="${p}" class="empty">Waiting…</b><span data-gwho="${p}"></span></div>
