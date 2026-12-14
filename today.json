@@ -1,5 +1,5 @@
 {
-  "round": 2,
+  "round": 3,
   "focus": "matt",
   "commentator": "Joe",
   "commentator2": "Mike",
@@ -12,24 +12,24 @@
     "kostya": "2323"
   },
   "opp": {
-    "matt": "Jan Vanacek",
-    "kostya": "CM Kenneth Thomas"
+    "matt": "Daniel Garcia Gonzalez",
+    "kostya": "Gonzalo Hijarrubia Alvarez-Cuevas"
   },
   "oppRating": {
-    "matt": "1583",
-    "kostya": "1904"
+    "matt": "1541",
+    "kostya": "2148"
   },
   "colour": {
     "matt": "b",
-    "kostya": "b"
+    "kostya": "w"
   },
   "results": {
-    "matt": "L",
-    "kostya": "D"
+    "matt": "LL",
+    "kostya": "DW"
   },
   "feed": {
-    "matt": "https://lichess.org/broadcast/sunway-sitges-2026-group-b/round-2/pxOQA9xj",
-    "kostya": "https://lichess.org/broadcast/sunway-sitges-2026-group-a/round-2/CojfDE6x"
+    "matt": "https://lichess.org/broadcast/sunway-sitges-2026-group-b/round-3/sTAEkFxY",
+    "kostya": "https://lichess.org/broadcast/sunway-sitges-2026-group-a/round-3/tAAzAQQ8"
   },
   "twitch": "houseline, chessdojo, joebruin"
 }
