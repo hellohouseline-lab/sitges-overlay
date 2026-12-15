@@ -1,5 +1,5 @@
 {
-  "round": 3,
+  "round": 4,
   "focus": "matt",
   "commentator": "Joe",
   "commentator2": "Mike",
@@ -12,24 +12,24 @@
     "kostya": "2323"
   },
   "opp": {
-    "matt": "Daniel Garcia Gonzalez",
-    "kostya": "Gonzalo Hijarrubia Alvarez-Cuevas"
+    "matt": "Anders Stanghelle",
+    "kostya": "CM Samir Syzdyk"
   },
   "oppRating": {
-    "matt": "1541",
-    "kostya": "2148"
+    "matt": "1540",
+    "kostya": "2268"
   },
   "colour": {
-    "matt": "b",
-    "kostya": "w"
+    "matt": "w",
+    "kostya": "b"
   },
   "results": {
-    "matt": "LL",
-    "kostya": "DW"
+    "matt": "LLD",
+    "kostya": "DWW"
   },
   "feed": {
-    "matt": "https://lichess.org/broadcast/sunway-sitges-2026-group-b/round-3/sTAEkFxY/z14JZ5h8",
-    "kostya": "https://lichess.org/broadcast/sunway-sitges-2026-group-a/round-3/tAAzAQQ8/ncRNEwFT"
+    "matt": "https://lichess.org/broadcast/sunway-sitges-2026-group-b/round-4/KfZD0v3K",
+    "kostya": "https://lichess.org/broadcast/sunway-sitges-2026-group-a/round-4/bE8qvbKg"
   },
   "twitch": "houseline, chessdojo, joebruin"
 }
