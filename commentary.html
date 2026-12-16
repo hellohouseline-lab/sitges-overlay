@@ -178,6 +178,13 @@ header .fam{position:absolute;right:34px;top:14px;height:66px}
 .gcard .lb{font-size:22px}.gcard .lb svg{width:22px;height:30px}.gcard .lb b{font-size:24px}
 .gcard .lb-empty{font-size:18px;margin:6px 0}
 /* live layout: board and eval bar drawn from the Lichess broadcast */
+/* one commentator, two boards: a shorter, wider card, so the guess and the top guessers sit side by side */
+.split .gcard{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:22px}
+.split .gc-head{grid-column:1/-1}
+.split .gc-now .gc-row{display:block;height:auto}.split .gc-row b,.split .gc-row span{display:block}
+.split .gc-row b{font-size:50px}.split .gc-row b.empty{font-size:24px;margin:8px 0}
+.split .gc-res{height:auto;white-space:normal;margin-top:4px;line-height:1.25}
+.split .gc-top .info-lbl{margin-top:2px}.split .gcard .lb-empty{white-space:normal}
 body.live .bar{gap:10px;padding-left:12px}
 body.live .bar .who{font-size:23px}
 body.live .bar .clock{width:150px;font-size:30px}
@@ -643,6 +650,13 @@ function playerCam(p, x, y, w, h, d) {
 const chat = (x, y, w, h) =>
   `<div class="card chat" style="${box(x,y,w,h)};animation-delay:.55s"><h4>CHAT</h4>${MOCK ? `<div class="hint">CHAT GOES HERE<small>put your chat source on top of this panel</small></div>` : ""}</div>`;
 
+// Guess the move for one game: latest guess, how the last move went, top guessers.
+const guessCard = (p, x, y, w, h, d) => `<div class="card info gcard" style="${box(x, y, w, h)};animation-delay:${d}s">
+  <div class="gc-head"><span>GUESS <b data-short="${p}"></b>’S MOVE</span><i>type <b>!guess${p === "matt" ? "M" : "K"}</b> and a move</i></div>
+  <div class="gc-now"><div class="gc-row"><b data-gmove="${p}" class="empty">Waiting…</b><span data-gwho="${p}"></span></div>
+  <div class="gc-res" data-gres="${p}"></div></div>
+  <div class="gc-top"><div class="info-lbl">TOP GUESSERS</div><div data-glb="${p}"></div></div></div>`;
+
 function build() {
   let h = "";
   if (LAYOUT === "one") {
@@ -653,17 +667,12 @@ function build() {
     h += cam("commentator", 892, 395, 690, 661, .45);
     h += chat(1592, 395, 300, 661);
   } else if (SPLIT) {
-    // a board space each side (Matt left, Kostya right); one commentator and both players stacked in the middle,
-    // with just a slim "latest guess" strip under them
-    // the title sits top-left in this layout, so the middle column runs right up to the top
+    // a plain space each side for the chess.com capture (Matt left, Kostya right) with guess the move under it;
+    // the commentator and both players stacked in the middle, full height (the title sits top-left to make room)
     document.body.classList.add("split");
-    const mw = 520, mx = (1920 - mw) / 2, ch = 282, top = 16;
+    const top = 16, ch = 340, mw = 604, mx = (1920 - mw) / 2, sw = mx - 28 - 12, gy = 830;
     ["commentator", "matt", "kostya"].forEach((c, i) => h += cam(c, mx, top + i * (ch + 10), mw, ch, .2 + i * .1));
-    const sy = top + 3 * (ch + 10);
-    h += `<div class="card info strip" style="${box(mx, sy, mw, 1056 - sy)};animation-delay:.7s">
-      <div><div class="info-lbl">LATEST GUESS</div><div class="cmds"><div><b class="cmd">!guessM</b> for Matt</div><div><b class="cmd">!guessK</b> for Kostya</div></div></div>
-      <div class="info-move"><b data-move class="empty">Waiting…</b><span data-mover></span></div>
-      <div class="top"><div class="info-lbl">BEST GUESSER</div><div data-top></div></div></div>`;
+    h += guessCard("matt", 28, gy, sw, 1056 - gy, .5) + guessCard("kostya", mx + mw + 12, gy, sw, 1056 - gy, .6);
   } else if (COMM) {
     // a tall blank space for a chess.com screen capture (names, clocks, eval bar and board),
     // two commentators on top, both players under them, an info card and chat below
@@ -721,11 +730,7 @@ function build() {
       const bh = 590, gy = 100 + bh + 10, gh = 1056 - gy;
       [["matt", 28], ["kostya", rx]].forEach(([p, x], i) => {
         // no frame here: just the background. The chess.com capture goes on top of this overlay in OBS.
-        h += `<div class="card info gcard" style="${box(x, gy, sw, gh)};animation-delay:${.5 + i * .1}s">
-          <div class="gc-head"><span>GUESS <b data-short="${p}"></b>’S MOVE</span><i>type <b>!guess${p === "matt" ? "M" : "K"}</b> and a move</i></div>
-          <div class="gc-row"><b data-gmove="${p}" class="empty">Waiting…</b><span data-gwho="${p}"></span></div>
-          <div class="gc-res" data-gres="${p}"></div>
-          <div class="info-lbl">TOP GUESSERS</div><div data-glb="${p}"></div></div>`;
+        h += guessCard(p, x, gy, sw, gh, .5 + i * .1);
       });
     }
   } else {
@@ -919,7 +924,7 @@ if (MOCK && COMM) {
   guess.pending = { a: { game: "matt" }, b: { game: "matt" }, c: { game: "matt" } }; renderGuess();
   if (q.has("guess")) rotate();
 }
-if (MOCK && LIVE) {
+if (MOCK && (LIVE || SPLIT)) {
   guess.latest = { matt: { move: "Nf6", who: "pawnstorm99" }, kostya: { move: "Qxd5", who: "chessfan_jo" } };
   guess.lastG = { matt: { move: "e5", right: 4, total: 9 }, kostya: { move: "Rd8", right: 2, total: 6 } };
   guess.statsG = { matt: { chessfan_jo: { c: 5, g: 8 }, pawnstorm99: { c: 4, g: 9 }, kingside_kev: { c: 2, g: 7 } }, kostya: { rookie_rae: { c: 3, g: 4 }, chessfan_jo: { c: 2, g: 6 } } };
