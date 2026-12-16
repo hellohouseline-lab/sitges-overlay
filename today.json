@@ -1,5 +1,5 @@
 {
-  "round": 4,
+  "round": 5,
   "focus": "matt",
   "commentator": "Miles",
   "commentator2": "Mike",
@@ -12,24 +12,24 @@
     "kostya": "2323"
   },
   "opp": {
-    "matt": "Anders Stanghelle",
-    "kostya": "CM Samir Syzdyk"
+    "matt": "Victor Trinidad Moreno",
+    "kostya": "FM Jose Maria Lerch I Gallemi"
   },
   "oppRating": {
-    "matt": "1540",
-    "kostya": "2268"
+    "matt": "1682",
+    "kostya": "2120"
   },
   "colour": {
-    "matt": "w",
-    "kostya": "b"
+    "matt": "b",
+    "kostya": "w"
   },
   "results": {
-    "matt": "LLD",
-    "kostya": "DWW"
+    "matt": "LLDW",
+    "kostya": "DWWL"
   },
   "feed": {
-    "matt": "https://lichess.org/broadcast/sunway-sitges-2026-group-b/round-4/KfZD0v3K",
-    "kostya": "https://lichess.org/broadcast/sunway-sitges-2026-group-a/round-4/bE8qvbKg"
+    "matt": "https://lichess.org/broadcast/sunway-sitges-2026-group-b/round-5/ICt9IAgr",
+    "kostya": "https://lichess.org/broadcast/sunway-sitges-2026-group-a/round-5/u9PUyUuo"
   },
   "twitch": "houseline, chessdojo, joebruin"
 }
