@@ -679,7 +679,7 @@ function build() {
     // one board space in the middle for the chess.com capture (placed on top in OBS);
     // both commentators down the left, Matt and Kostya down the right, guess the move under each pair
     document.body.classList.add("split", "quad");
-    const sw = 560, ch = Math.round(sw * 9 / 16), rx = 1920 - 28 - sw, gy = 100 + 2 * ch + 20;
+    const sw = 480, ch = Math.round(sw * 9 / 16), rx = 1920 - 28 - sw, gy = 100 + 2 * ch + 20;
     h += cam("commentator", 28, 100, sw, ch, .2) + cam("commentator2", 28, 110 + ch, sw, ch, .3);
     h += cam("matt", rx, 100, sw, ch, .4) + cam("kostya", rx, 110 + ch, sw, ch, .5);
     h += guessCard("matt", 28, gy, sw, 1056 - gy, .6) + guessCard("kostya", rx, gy, sw, 1056 - gy, .7);
