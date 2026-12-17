@@ -1,5 +1,5 @@
 {
-  "round": 5,
+  "round": 6,
   "focus": "matt",
   "commentator": "Vedant",
   "commentator2": "Mike",
@@ -12,24 +12,24 @@
     "kostya": "2323"
   },
   "opp": {
-    "matt": "Victor Trinidad",
-    "kostya": "FM Jose Maria Lerch"
+    "matt": "Shiv Sarves Manan Kumanan",
+    "kostya": "Flavio Rotunno"
   },
   "oppRating": {
-    "matt": "1682",
-    "kostya": "2120"
+    "matt": "1585",
+    "kostya": "2174"
   },
   "colour": {
-    "matt": "b",
-    "kostya": "w"
+    "matt": "w",
+    "kostya": "b"
   },
   "results": {
-    "matt": "LLDW",
-    "kostya": "DWWL"
+    "matt": "LLDWW",
+    "kostya": "DWWLD"
   },
   "feed": {
-    "matt": "https://lichess.org/broadcast/sunway-sitges-2026-group-b/round-5/ICt9IAgr",
-    "kostya": "https://lichess.org/broadcast/sunway-sitges-2026-group-a/round-5/u9PUyUuo"
+    "matt": "https://lichess.org/broadcast/sunway-sitges-2026-group-b/round-6/ZEUJUqSO",
+    "kostya": "https://lichess.org/broadcast/sunway-sitges-2026-group-a/round-6/uwAmMfQo"
   },
   "twitch": "houseline, chessdojo, joebruin"
 }
