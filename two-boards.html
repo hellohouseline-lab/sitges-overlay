@@ -178,6 +178,8 @@ header .ccom{position:absolute;right:154px;top:10px;height:72px}
 .gcard .info-lbl{font-size:17px;margin:4px 0 2px}
 .gcard .lb{font-size:22px}.gcard .lb svg{width:22px;height:30px}.gcard .lb b{font-size:24px}
 .gcard .lb-empty{font-size:18px;margin:6px 0}
+.gc-vs{display:flex;align-items:center;gap:8px;font-style:normal;font-size:22px;font-weight:700;color:#c7cbdd;white-space:nowrap;overflow:hidden;margin-top:3px}
+.gc-vs .side{width:16px;height:16px;flex:none}.gc-vs b{color:#fff;overflow:hidden;text-overflow:ellipsis}.gc-vs small{color:var(--dim);font-size:18px;flex:none}
 /* live layout: board and eval bar drawn from the Lichess broadcast */
 /* one commentator, two boards: a shorter, wider card, so the guess and the top guessers sit side by side */
 .split .gcard{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:22px}
@@ -614,6 +616,8 @@ async function pullToday() {
     if (text === todayRaw) return;
     todayRaw = text;
     const t = JSON.parse(text);
+    // "guessReset" in today.json: change its value to wipe every overlay's guesses and leaderboard
+    if (t.guessReset && t.guessReset !== guess.resetId) { guess = { stats: {}, pending: {}, ply: guess.ply, resetId: t.guessReset }; saveG(); renderGuess(); }
     const before = state.twitch;
     for (const k of SHARED) if (t[k] !== undefined) state[k] = typeof t[k] === "object" && !Array.isArray(t[k]) ? { ...state[k], ...t[k] } : t[k];
     if ((COMM || LIVE) && state.twitch !== before) connectChat();
@@ -654,7 +658,8 @@ const chat = (x, y, w, h) =>
 
 // Guess the move for one game: latest guess, how the last move went, top guessers.
 const guessCard = (p, x, y, w, h, d) => `<div class="card info gcard" style="${box(x, y, w, h)};animation-delay:${d}s">
-  <div class="gc-head"><span>GUESS <b data-short="${p}"></b>’S MOVE</span><i>type <b>!guess${p === "matt" ? "M" : "K"}</b> and a move</i></div>
+  <div class="gc-head"><span>GUESS <b data-short="${p}"></b>’S MOVE</span><i>type <b>!guess${p === "matt" ? "M" : "K"}</b> and a move</i>
+  <em class="gc-vs"><i class="side" data-side="${p}"></i>vs <b data-opp="${p}"></b><small data-opprating="${p}"></small></em></div>
   <div class="gc-now"><div class="gc-row"><b data-gmove="${p}" class="empty">Waiting…</b><span data-gwho="${p}"></span></div>
   <div class="gc-res" data-gres="${p}"></div></div>
   <div class="gc-top"><div class="info-lbl">TOP GUESSERS</div><div data-glb="${p}"></div></div></div>`;

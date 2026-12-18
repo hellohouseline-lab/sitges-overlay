@@ -31,5 +31,6 @@
     "matt": "https://lichess.org/broadcast/sunway-sitges-2026-group-b/round-6/ZEUJUqSO",
     "kostya": "https://lichess.org/broadcast/sunway-sitges-2026-group-a/round-6/uwAmMfQo"
   },
-  "twitch": "houseline, chessdojo, joebruin"
+  "twitch": "houseline, chessdojo, joebruin",
+  "guessReset": "r6-reset1"
 }
