@@ -1,5 +1,5 @@
 {
-  "round": 6,
+  "round": 7,
   "focus": "matt",
   "commentator": "Joe Bruin",
   "commentator2": "Vedant",
@@ -12,24 +12,24 @@
     "kostya": "2323"
   },
   "opp": {
-    "matt": "Shiv Sarves Manan Kumanan",
-    "kostya": "Flavio Rotunno"
+    "matt": "Luca Pontiroli",
+    "kostya": "FM Eric Bremond"
   },
   "oppRating": {
-    "matt": "1585",
-    "kostya": "2174"
+    "matt": "1713",
+    "kostya": "2123"
   },
   "colour": {
-    "matt": "w",
-    "kostya": "b"
+    "matt": "b",
+    "kostya": "w"
   },
   "results": {
-    "matt": "LLDWW",
-    "kostya": "DWWLD"
+    "matt": "LLDWWD",
+    "kostya": "DWWLDD"
   },
   "feed": {
-    "matt": "https://lichess.org/broadcast/sunway-sitges-2026-group-b/round-6/ZEUJUqSO",
-    "kostya": "https://lichess.org/broadcast/sunway-sitges-2026-group-a/round-6/uwAmMfQo"
+    "matt": "https://lichess.org/broadcast/sunway-sitges-2026-group-b/round-7/m7y4W9DL",
+    "kostya": "https://lichess.org/broadcast/sunway-sitges-2026-group-a/round-7/MTBoTGx0"
   },
   "twitch": "houseline, chessdojo, joebruin",
   "guessReset": "r6-reset1"
